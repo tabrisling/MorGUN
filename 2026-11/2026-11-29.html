@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-11-29</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-11-29">2026 年 11 月 29 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="tilelang-sync">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾</span><span class="status">已合入上游</span><span>11 月 26 日</span></div>
+      <h2 id="tilelang-sync">TileLang 把跨迭代的同步依赖按区间处理</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>FlashMLA 预填充反复用同一组缓冲区，编译器要知道哪些循环迭代需要互相等待。TileLang 把依赖距离存成精确区间并合并重复分析。提交者在昇腾 950DT 环境对 nk=topk=960 做单次冷编，耗时从 1,078.1 秒降至 38.7 秒。另做的七个案例均通过两版的 NPU 数值检查。</p></div></div><dl class="definition"><dt>迭代距离</dt><dd>循环里两次相关访问相隔的迭代数。它可以帮助编译器确定何时该等待。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>Triton 的 AMD 后端也在调整流水线边界上的载入次序。做类似优化时，值得把编译耗时、同步是否保真、设备执行耗时分开量，才知道工夫花在哪一层最有效。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/triton-lang/triton/pull/12857" target="_blank" rel="noopener noreferrer">Triton AMD 流水线调整</a></div></div><p class="follow"><mark>下次看</mark><span>用多个 FlashMLA 形状和数次冷启动复测，再对比 RMSNorm、MHA 的收益分布。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang/pull/4486" target="_blank" rel="noopener noreferrer">上游 PR 与冷编对照</a><a href="https://github.com/tile-ai/tilelang/blob/7a69bd54e28/src/ascend/transform/insert_sync.cc" target="_blank" rel="noopener noreferrer">合入后的 InsertSync 实现</a></div></div></div></article>
+<article class="story" aria-labelledby="aiter-mxfp4">
+    <header>
+      <div class="meta"><span>AI 编译器 · ROCm 算子</span><span class="status">已合入主线</span><span>11 月 29 日</span></div>
+      <h2 id="aiter-mxfp4">AITER 为 4 位激活和权重加入融合 MoE 路径</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>AMD AITER 为 MXFP4 激活和权重新增融合 MoE 内核。入口按最忙设备的行数选实现，缺省仍走分阶段路径。作者用 8 张 MI355X 回放 DeepSeek-V4.1-Flash 某层的专家路由，融合算子速度为旧分阶段路径的 1.73–1.89×。另测 ATOM 并发 256 的服务吞吐变化 −0.3%，处于复测波动内。</p></div></div><dl class="definition"><dt>MXFP4</dt><dd>以 4 位浮点数表示元素，一组元素共享一个缩放系数。这里用于专家模型的激活和权重。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>SGLang 另有相关集成改动。算子入口合入以后，服务端还要传准行数上限和路由信息。下一步可锁定精度、批次、设备和堆预算，比较每卡负载偏斜时的整机吞吐。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/sgl-project/sglang/pull/47065" target="_blank" rel="noopener noreferrer">SGLang 集成 PR</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/ROCm/aiter/pull/8623" target="_blank" rel="noopener noreferrer">AITER PR 与作者测试</a><a href="https://github.com/ROCm/aiter/blob/333b78da18b/aiter/ops/flydsl/kernels/mega_moe/mega_moe_v2.py#L265-L280" target="_blank" rel="noopener noreferrer">MegaMoEV2 入口与路径选择</a></div></div></div></article>
+<article class="story" aria-labelledby="inductor-nvgemm">
+    <header>
+      <div class="meta"><span>AI 编译器 · 动态形状</span><span class="status">提交进入 PyTorch 主线</span><span>11 月 28 日</span></div>
+      <h2 id="inductor-nvgemm">Inductor 让更多可变尺寸的矩阵乘选用 NVGEMM</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>同一模型的输入大小会随请求变化。在启用 NVGEMM 的路径上，Inductor 现在允许部分加法矩阵乘、批量矩阵乘、低精度矩阵乘及非量化分组矩阵乘使用可变尺寸。最终选中的内核才给图加对应限制。作者在 GB200 验证了新增路径，具体尺寸或步长变动仍可能重新编译设备内核。</p></div></div><dl class="definition"><dt>图守卫</dt><dd>再次运行已编译的模型图前，用来检查输入是否仍符合这张图的使用条件。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>此前的 NVGEMM 约束机制已将设备能力纳入选核。评估变长请求的冷启动时，应分别记下模型图重编次数和设备内核重编次数，才能知道缓存卡在什么地方。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/pytorch/pytorch/pull/206536" target="_blank" rel="noopener noreferrer">Inductor 设备约束机制</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/pytorch/pytorch/commit/02966beb7f87bee7dac795c5f02c1d8bc98972dd" target="_blank" rel="noopener noreferrer">主线提交</a><a href="https://github.com/pytorch/pytorch/pull/200458" target="_blank" rel="noopener noreferrer">覆盖范围与运行验证</a></div></div></div></article>
+<article class="story" aria-labelledby="sentryward">
+    <header>
+      <div class="meta"><span>AI 编译器 · 正确性验证</span><span class="status">预印本 · 实现公开</span><span>11 月 25 日</span></div>
+      <h2 id="sentryward">SentryWard 从 PTX 检查异步算子的同步次序</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>GPU 算子常把搬运和计算交给不同线程组。SentryWard 直接分析生成的 NVIDIA PTX，找出允许的执行次序共有的依赖，检查线程数据竞争和缓冲区是否被过早复用。作者汇总 189 个内核配置，105 个通过验证，64 个标记为潜在问题。结论依赖输入形状、启动配置及验证器覆盖的指令语义。</p></div></div><dl class="definition"><dt>先发生关系</dt><dd>一项操作先于另一项发生的约束。验证器用它判断读取时数据是否已就绪。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>KernelOPT 会把生成的算子装回模型做数值回归和测速。若加上 PTX 顺序验证，可以先筛掉测试难触发的异步交接问题，再把资源投入整图回归和精度验证。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2609.30059v3" target="_blank" rel="noopener noreferrer">KernelOPT 论文与实验</a></div></div><p class="follow"><mark>下次看</mark><span>看支持的 PTX 指令和数据相关分支范围是否扩大，以及潜在问题能否逐项复现。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/pdf/2611.33817" target="_blank" rel="noopener noreferrer">作者论文</a><a href="https://sentryward.io/results/" target="_blank" rel="noopener noreferrer">逐项结果与验证条件</a><a href="https://github.com/gpu-verifier/sentryward" target="_blank" rel="noopener noreferrer">公开实现</a></div></div></div></article>
+<article class="story" aria-labelledby="lld-tail">
+    <header>
+      <div class="meta"><span>传统工具链 · ELF 链接</span><span class="status">两项均合入 LLVM 主线</span><span>11 月 26 日、27 日</span></div>
+      <h2 id="lld-tail">LLD 把大型链接中的重复扫描和退出开销拆开处理</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>大型 ELF 链接里，LLD 原先让每个工作线程扫描全部可合并片段，现在先分组再聚合。另一项 Linux 改动在文件写完且链接器即将退出时，提前并行丢弃输入映射的常驻页。两组独立的 8 线程 Clang Debug 实验，耗时分别从 3.20 秒降至 2.89 秒、从 3.436 秒降至 3.274 秒。</p></div></div><dl class="definition"><dt>可合并段</dt><dd>链接器可以把多个输入中的相同字符串或常量片段只保留一份。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>mold 也将链接拆成多个可并行阶段。衡量同类改动宜从读文件计到进程退出，再分开跑 Debug、Release 和 LTO，避免串行开销只是被移出了计时。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2608.23228v1" target="_blank" rel="noopener noreferrer">mold 并行链接论文</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/pull/245892" target="_blank" rel="noopener noreferrer">分组聚合 PR</a><a href="https://github.com/llvm/llvm-project/pull/246533" target="_blank" rel="noopener noreferrer">并行退出收尾 PR</a></div></div></div></article>
+<article class="story" aria-labelledby="gcc-rvv-gather">
+    <header>
+      <div class="meta"><span>传统编译器 · RISC-V 后端</span><span class="status">已进入 GCC 主线</span><span>11 月 26 日</span></div>
+      <h2 id="gcc-rvv-gather">GCC 为按索引访问内存的向量指令单独计价</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>RISC-V 向量指令能从不相邻的地址取数，编译器仍要判断这样做是否划算。GCC 现在给指定的 gather 和 scatter 向量化路径使用专用的逐元素成本，并避免把已经逐元素计算的成本再乘寄存器组倍率。公开验证集中在代码生成与回归测试。</p></div></div><dl class="definition"><dt>Gather 和 scatter</dt><dd>通过一组索引从多个地址收集数据，或把向量各元素写回不同地址。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同周 GCC 也修正了分段写入的计价。自动向量化的验收可以先看成本模型在什么输入下选中指令，再用不同地址间距和向量长度确认真机收益。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/gcc-mirror/gcc/commit/8a4b35aca20f1fe76049db2b40803b223a1e4bc6" target="_blank" rel="noopener noreferrer">GCC 分段写入和重排成本修订</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/gcc-mirror/gcc/commit/19d5f1f6e4a7303e215fa34ce3e7d1b43f908593" target="_blank" rel="noopener noreferrer">GCC 向量访存成本提交</a></div></div></div></article>
+<article class="story spread" aria-labelledby="pipeaxes"><div class="story-copy">
+    <header>
+      <div class="meta"><span>推理与运行时 · 跨卡流水线</span><span class="status">预印本 · vLLM 原型</span><span>11 月 26 日</span></div>
+      <h2 id="pipeaxes">PipeAxes 把 GPU 执行节奏和网络发送大小分开调</h2>
+    </header><div class="body-text"><p>长提示适合攒大批运行，短请求却怕等得太久。PipeAxes 让长提示每次只推进几层，在间隙插入解码工作。在所测慢链路上，它把发往下一级的中间结果压到 4 位再分批发送。作者在 4090 到 3090、带宽 250 Mbps、往返 30 ms 的 Qwen3-8B 测试中，达标请求速率是校准后 Revisit-PP 的 1.17–2.16×。</p></div><dl class="definition"><dt>达标请求速率</dt><dd>每秒完成且满足首 token 延迟、生成速度和生成间隔要求的请求数。</dd></dl><div class="insight"><strong>洞察点</strong><p>vLLM 已用分块预填充交替安排长输入和解码。慢互连环境可以再独立控制几个网络发送批次，验收时把短请求尾延迟与压缩误差一起量。</p><div class="sources" aria-label="洞察参照"><a href="https://docs.vllm.ai/en/latest/configuration/optimization.html" target="_blank" rel="noopener noreferrer">vLLM 分块预填充设计</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2611.34615v1#S7.SS3" target="_blank" rel="noopener noreferrer">PipeAxes 原文与实测</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2611.34615v1/fig03_architecture.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2611.34615v1/fig03_architecture.svg" alt="PipeAxes 的请求调度、压缩发送和接收流程" decoding="async">
+      </a>
+      <figcaption>先看长输入和解码如何分队，之后看中间结果如何压缩、分组并发送到下一级。<span class="credit">PipeAxes 论文图 3 · <a href="https://arxiv.org/html/2611.34615v1/fig03_architecture.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="megatron-roadmap">
+    <header>
+      <div class="meta"><span>训练框架 · 维护迁移</span><span class="status">计划中</span><span>11 月 19 日公告 · 11 月 30 日计划节点</span></div>
+      <h2 id="megatron-roadmap">Megatron Bridge 计划把新贡献转到 Megatron-LM</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>NVIDIA 计划从 11 月 30 日起停止接收 Megatron Bridge 独立仓库的新贡献，把训练入口统一到 Megatron-LM。截至 11 月 29 日独立仓库仍未归档。公告保留 megatron.bridge 导入，直接调用其训练入口的集成需要迁移。首个统一仓库共同发布的 NeMo 容器计划在 2027 年 2 月提供。</p></div></div><dl class="definition"><dt>Megatron Bridge</dt><dd>提供 Hugging Face 与 Megatron 格式之间的权重转换和训练配方。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>Bridge 目前固定 Megatron-LM 子模块版本。仓库统一后，维护者可优先验证依赖升级是否更容易，用户则可提前演练用新运行时恢复旧检查点并导出结果。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/NVIDIA-NeMo/Megatron-Bridge" target="_blank" rel="noopener noreferrer">Megatron Bridge 原仓与开发说明</a></div></div><p class="follow"><mark>下次看</mark><span>核对 11 月 30 日贡献入口是否实质切换，以及 12 月的最后一个独立版迁移说明。</span></p><div class="sources" aria-label="一手来源"><a href="https://docs.nvidia.com/nemo/megatron-bridge/nightly/unified-megatron.html" target="_blank" rel="noopener noreferrer">NVIDIA 迁移计划与接口兼容说明</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="maco-rl"><div class="story-copy">
+    <header>
+      <div class="meta"><span>训练系统 · Agent 强化学习</span><span class="status">预印本 · 论文原型</span><span>11 月 26 日</span></div>
+      <h2 id="maco-rl">Maco-RL 给更慢的智能体任务分配更多试跑槽位</h2>
+    </header><div class="body-text"><p>代码修复、终端操作和办公任务一起训练时，慢环境容易拖住组批。中科院自动化所与华为提出 Maco-RL，异步生成训练样本，给慢任务更多并发，再按配额混合数据。论文表 1 的 Qwen3.5-27B 在第一阶段后训练后，五项任务的综合分从 43.6 升至 54.2。这是整套后训练方案的对照。</p></div><dl class="definition"><dt>Rollout</dt><dd>让当前模型实际试做一次任务，记录工具调用和结果，供后续训练使用。</dd></dl><div class="insight"><strong>洞察点</strong><p>Laminar 让长轨迹留在同一模型版本上，减少权重升级带来的等待。混合任务还需要把各类数据配齐，评估时可分别记录实际生成吞吐、各类样本凑齐的等待和质量变化。</p><div class="sources" aria-label="洞察参照"><a href="https://verl-project.github.io/posts/2026-11-20-laminar/" target="_blank" rel="noopener noreferrer">Laminar 作者文章与配置</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2611.34703v1" target="_blank" rel="noopener noreferrer">Maco-RL 方法与表 1</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2611.34703v1/expanserl-framework.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2611.34703v1/expanserl-framework.png" alt="Maco-RL 的任务池、异步采样、共享缓冲区和混合任务训练示意图" decoding="async">
+      </a>
+      <figcaption>从左侧任务池读到异步试跑，再看样本如何进入共享缓冲区并按配额组成模型更新。<span class="credit">Maco-RL 论文图 3 · <a href="https://arxiv.org/html/2611.34703v1/expanserl-framework.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="aws-reinvent">
+    <header>
+      <div class="meta"><span>Agent 与产业 · 会前议程</span><span class="status">已公布议程</span><span>11 月 30 日至 12 月 4 日 · 拉斯维加斯当地时间</span></div>
+      <h2 id="aws-reinvent">AWS re:Invent 将串讲 Trainium、底层算子和 Agent 部署</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>AWS 公布的议程包括 Trainium3 上的 MoE 执行、Neuron 底层算子编写，以及让多个智能体共享状态、处理失败并上线的课程。大会计划在拉斯维加斯当地 11 月 30 日开幕。讲稿、产品变化和实测数据仍待会后核实。</p></div></div><dl class="definition"><dt>Neuron Kernel Interface</dt><dd>AWS Trainium 上编写底层算子的接口。开发者可显式控制张量的数据搬运和计算。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>Google 的 TorchTPU 主要从原生 PyTorch 降低迁移门槛，AWS 议程把底层内核和整套部署一起展示。可以跟踪会后是否有同一 MoE 负载从框架到集群的完整实测。</p><div class="sources" aria-label="洞察参照"><a href="https://cloud.google.com/blog/topics/ai-infrastructure/torchtpu-is-now-open-source-run-native-pytorch-on-tpus" target="_blank" rel="noopener noreferrer">Google TorchTPU 开源公告</a></div></div><div class="sources" aria-label="一手来源"><a href="https://aws.amazon.com/blogs/machine-learning/the-attendees-guide-to-the-aws-reinvent-2026-ai-ml-track/" target="_blank" rel="noopener noreferrer">AWS AI 与 ML 议程导览</a><a href="https://aws.amazon.com/events/reinvent/faqs/" target="_blank" rel="noopener noreferrer">大会日期和直播安排</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
