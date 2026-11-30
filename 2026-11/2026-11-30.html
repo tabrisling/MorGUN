@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-11-30</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-11-30">2026 年 11 月 30 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="xla-pjrt-tpu-layout">
+    <header>
+      <div class="meta"><span>AI 编译器 · 设备运行时</span><span class="status">主线已合入</span><span>11 月 30 日</span></div>
+      <h2 id="xla-pjrt-tpu-layout">OpenXLA 合并部分 TPU 张量布局的转置和打包</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>主机把张量传给 TPU 时，经常要先整理成设备规定的分块布局。此前部分 8 位和 16 位布局需要先转置、再遍历一遍打包。OpenXLA 把两步合进同一个主机端转换计划。启用这条路径要求主机最连续的轴与设备向量轴匹配等条件，设备回传时也有机会省去整张张量的临时缓冲。</p><p>同批尾块改动保留了完整块的向量化，只单独处理不足一块的部分。PR 给出了新测试和基准用例，尚未公开实际传输速度。</p></div></div><dl class="definition"><dt>PJRT</dt><dd>框架接入 XLA 设备编译与执行的接口。这里改的是传输过程中主机侧的字节重排。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>对布局匹配、主机重排占比高的大张量，少一次扫描最值得测。分别记录重排和传输时间，再看临时内存峰值。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/openxla/xla/pull/54170" target="_blank" rel="noopener noreferrer">融合路径与适用条件</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/openxla/xla/pull/54170" target="_blank" rel="noopener noreferrer">主线 PR</a><a href="https://github.com/openxla/xla/pull/53855" target="_blank" rel="noopener noreferrer">尾块路径</a></div></div></div></article>
+<article class="story" aria-labelledby="tilelang-ascend-w4a8">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾</span><span class="status">样例已合入</span><span>11 月 29 日</span></div>
+      <h2 id="tilelang-ascend-w4a8">昇腾 950 的 W4A8 样例，单行输入时解包比矩阵乘更耗时</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>TileLang 昇腾适配仓的独立样例把 4 位权重解包、缩放并舍入成 FP8，再执行 FP8 矩阵乘，最后缩放输出。三个步骤各是一个内核。作者在单块昇腾 950DT 上报告 98 个测试用例通过数值校验。</p><p>在一个 DeepSeek-R1 投影形状中，只处理一行时，权重解包约 120.0 微秒，矩阵乘约 47.3 微秒。保持权重形状、输入改为 4,096 行时，分别约 119.3 和 1,292.8 微秒。作者在冷缓存下分阶段计时，整模型时延仍待验证。</p></div></div><dl class="definition"><dt>W4A8</dt><dd>权重以 4 位存放，激活用 8 位。这里真正交给矩阵乘单元的是展开后的 FP8 权重。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同一权重形状下，输入从一行增到 4,096 行，解包耗时基本持平，两阶段的耗时排序却变了。小批量解码可先验证能否省去解包权重写显存再读出的过程，大批量则优先检查矩阵乘。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/280" target="_blank" rel="noopener noreferrer">作者分阶段计时表</a></div></div><p class="follow"><mark>下次看</mark><span>看后续能否打通解包和矩阵乘之间的片上搬运，以及融合后小批量的整段延迟。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/280" target="_blank" rel="noopener noreferrer">合入说明与实验</a><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/280/files" target="_blank" rel="noopener noreferrer">样例及测试改动</a></div></div></div></article>
+<article class="story spread" aria-labelledby="together-compiler"><div class="story-copy">
+    <header>
+      <div class="meta"><span>AI 编译器 · 推理调优</span><span class="status">论文与作者报告</span><span>11 月 4 日博客首发 · 11 月 11 日 arXiv（北京）</span></div>
+      <h2 id="together-compiler">Together Compiler 用常驻引擎筛选智能体生成的内核</h2>
+    </header><div class="body-text"><p>每测一个新内核就重启整套推理服务，模型装载和捕获执行图会耗掉大量时间。Together 把候选前向实现装进常驻引擎，先在只放少量模型层的引擎上筛选，再用更完整的环境验证。</p><p>作者举例，完整重启流程约 467 秒，在已启动的引擎里设置候选并捕获执行图约 9 秒。这组数据只计到候选可接请求，实际负载下的性能另行评测。</p></div><dl class="definition"><dt>热载入</dt><dd>让推理引擎保持运行，只替换下一次要测试的实现。</dd></dl><div class="insight"><strong>洞察点</strong><p>少层引擎把首轮筛选变便宜，同样时间里可以试更多方案。候选能否上线，仍应在完整模型、原服务配置和代表性请求上复测吞吐和尾延迟。</p><div class="sources" aria-label="洞察参照"><a href="https://www.together.ai/blog/together-compiler-continual-compilation-for-ai-inference" target="_blank" rel="noopener noreferrer">作者的分层评测和开销数据</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.together.ai/blog/together-compiler-continual-compilation-for-ai-inference" target="_blank" rel="noopener noreferrer">作者报告</a><a href="https://arxiv.org/abs/2611.14681" target="_blank" rel="noopener noreferrer">预印本</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://cdn.prod.website-files.com/69654e88dce9154b5f12070c/6aeaef19bddbf4ee964def1a_02-compiler-loop%402x.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://cdn.prod.website-files.com/69654e88dce9154b5f12070c/6aeaef19bddbf4ee964def1a_02-compiler-loop%402x.png" alt="Together Compiler 的候选搜索与多层推理评测回路" decoding="async">
+      </a>
+      <figcaption>代理生成候选实现，经快速测试初筛后，再进入更接近真实服务的验证。部署后的运行数据也会进入下一轮搜索。<span class="credit">Together AI 作者报告原图 · <a href="https://cdn.prod.website-files.com/69654e88dce9154b5f12070c/6aeaef19bddbf4ee964def1a_02-compiler-loop%402x.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="llvm-coroutine-frame">
+    <header>
+      <div class="meta"><span>传统编译器 · 生命周期分析</span><span class="status">LLVM RFC</span><span>11 月 27 日提出</span></div>
+      <h2 id="llvm-coroutine-frame">LLVM 提议让错峰使用的值共用协程帧空间</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>协程暂停时要保存恢复后还会用到的值。LLVM 提案按基本块分析这些值的活跃期，把使用时间互不重叠的值放进同一帧字段，已有的读写位置保持原样。</p><p>作者在约 300 个用到协程的翻译单元上报告，用于保存恢复状态的帧大小按几何平均下降 16.7%。运行时只报告了一例，整体约快 1%。另用 38 个翻译单元测编译过程执行的指令数，几何平均增加 0.08%。</p></div></div><dl class="definition"><dt>协程帧</dt><dd>协程暂停时存放待恢复状态的结构。活跃期描述一个值未来仍可能被读取的范围。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>如果分配器按固定档位取整，帧缩小到下一个档位才可能直接减少每次分配的字节数。大量协程同时挂起时，先测有多少帧跨了档位，再看进程内存和尾延迟。</p><div class="sources" aria-label="洞察参照"><a href="https://discourse.llvm.org/t/rfc-re-use-space-for-ssa-values-in-the-coroutine-frame/92992#p-372269-evaluation-6" target="_blank" rel="noopener noreferrer">提案作者评测</a></div></div><p class="follow"><mark>下次看</mark><span>看原型 PR 是否公开，以及独立工作负载能否同时验证帧大小、实际内存和编译开销。</span></p><div class="sources" aria-label="一手来源"><a href="https://discourse.llvm.org/t/rfc-re-use-space-for-ssa-values-in-the-coroutine-frame/92992" target="_blank" rel="noopener noreferrer">LLVM 论坛原帖</a></div></div></div></article>
+<article class="story" aria-labelledby="vllm-prefix-kv-prefetch">
+    <header>
+      <div class="meta"><span>推理 · KV 缓存</span><span class="status">PR 开放</span><span>11 月 28 日拆分实现</span></div>
+      <h2 id="vllm-prefix-kv-prefetch">vLLM 讨论在下一轮请求到来前，把前缀 KV 搬回设备</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>多轮应用往往知道下一次还会用同一段上下文。vLLM 的提案允许应用先发前缀提示，服务端据此前缀查找已卸载到主机的 KV，并在正式请求到达前尝试搬回加速器。</p><p>作者在昇腾 910B4 上用 Qwen3-8B 测固定的 16K 前缀，每组 21–22 次。按需加载的平均首字延迟为 0.309 秒，提前 0.5 秒或 0.05 秒给提示时为 0.170 和 0.210 秒。作者报告这份缓存搬运约需 0.13 秒，提前 0.05 秒的一组在正式请求到达时还没开始搬。两个拆出的实现 PR 仍开放。</p></div></div><dl class="definition"><dt>KV 缓存</dt><dd>已读上下文在注意力计算中形成的键和值。之后重复利用同一段前缀时，可以复用这些计算结果。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>提示时间需要给预取排队和搬运都留余量，太短时请求仍要等。接入前可按实际会话的提前量分组，比较提示命中率、显存占用和 P95 首字延迟。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/vllm-project/vllm/pull/70245" target="_blank" rel="noopener noreferrer">原提案的 16K 首字延迟对照</a></div></div><p class="follow"><mark>下次看</mark><span>看拆分 PR 的合入状态，以及不同提示提前量和前缀命中率下的内存与尾延迟结果。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/vllm-project/vllm/pull/70245" target="_blank" rel="noopener noreferrer">设计与实测</a><a href="https://github.com/vllm-project/vllm/pull/70491" target="_blank" rel="noopener noreferrer">显存块预留机制</a><a href="https://github.com/vllm-project/vllm/pull/70499" target="_blank" rel="noopener noreferrer">提示入口实现</a></div></div></div></article>
+<article class="story" aria-labelledby="megatron-tp-sum">
+    <header>
+      <div class="meta"><span>训练框架 · 张量并行</span><span class="status">主线已合入 · 需启用</span><span>11 月 29 日</span></div>
+      <h2 id="megatron-tp-sum">Megatron-LM 让指定前向路径按共同顺序做跨卡求和</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>训练与推理有时用不同的张量并行卡数。参与相加的浮点部分和即使相同，顺序变化也可能让末位不同。Megatron-LM 的可选批次不变模式为指定前向路径固定求和顺序。两端并行度不同时，可互相声明对方的并行度，再按两者的最小公倍数划分归约分片。</p><p>这一顺序用于有支持的行并行线性层，也用于原生词表并行损失中计算概率归一化的总和。词表损失比较要求两侧填充后的词表一致。作者在四张 GB200 上做定向测试，线性层的跨并行度比较覆盖 1、2、4。反向仍走原有归约方式。</p></div></div><dl class="definition"><dt>张量并行</dt><dd>把一个算子的矩阵或向量分给多张卡。每卡算出的部分结果常要跨卡相加。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>固定顺序能从训练和推理的前向对照中排除一项数值差异来源。验收时固定权重、输入和填充后的词表，只改并行度与 token 的批内位置，再逐位比较受支持的输出。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/NVIDIA/Megatron-LM/pull/8421" target="_blank" rel="noopener noreferrer">合入 PR、配置和定向测试</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/NVIDIA/Megatron-LM/pull/8421" target="_blank" rel="noopener noreferrer">Megatron-LM 上游合入</a></div></div></div></article>
+<article class="story" aria-labelledby="sass-binary-scheduling">
+    <header>
+      <div class="meta"><span>代码生成 · GPU 指令</span><span class="status">论文预印本</span><span>11 月 18 日首发</span></div>
+      <h2 id="sass-binary-scheduling">研究者在 GPU 二进制里调整指令等待和线程束优先级</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>港科大（广州）与清华团队通过微基准研究 NVIDIA GPU 原生指令中的一个控制字段，区分出两种行为。一种允许合适的指令在等待屏障期间先发射，另一种改变线程束的调度优先级。作者在编译后的二进制上加这些标记，保持原有上层代码。</p><p>作者报告，所测生产内核最高提速 5.4%。在 H20 上用 llama.cpp 给 Qwen3-30B-A3B 跑 32 路并行解码时，整段解码吞吐提升 3.6%，其中一种小块矩阵乘占了该测试 47.7% 的 GPU 时间。</p></div></div><dl class="definition"><dt>SASS</dt><dd>NVIDIA GPU 原生机器指令。代码进入这一层后，已经选定了设备上实际执行的指令。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这组解码近一半 GPU 时间花在一种小块矩阵乘上，针对它减少屏障等待更有机会反映到整体吞吐。换模型或卡型时，先找出占时最多且有同类等待的内核，再跑整段推理。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.24437#S6.SS3" target="_blank" rel="noopener noreferrer">论文的端到端实验</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.24437" target="_blank" rel="noopener noreferrer">预印本与版本</a><a href="https://arxiv.org/html/2611.24437" target="_blank" rel="noopener noreferrer">正文与实验</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="jupiter-muon"><div class="story-copy">
+    <header>
+      <div class="meta"><span>分布式训练 · 性能案例</span><span class="status">参训团队实测</span><span>11 月 12 日发布</span></div>
+      <h2 id="jupiter-muon">JUPITER 训练 MoE 时，把一段优化器计算挪回 GPU</h2>
+    </header><div class="body-text"><p>EUROPA 团队用 PyTorch 和 TorchTitan 训练总参数 9,519 亿、每 token 激活约 328 亿的专家模型。每个数据并行副本使用 384 张 GH200。在一项单独调整里，卸载的参数仍留在 Grace CPU，Muon 优化器中的矩阵迭代改由 Hopper GPU 执行。</p><p>团队报告，这项改动让优化器阶段从 41.7 秒降到 2.2 秒，训练吞吐从每 GPU 每秒 441 token 提到 597 token。</p></div><dl class="definition"><dt>优化器卸载</dt><dd>把部分训练状态留在 CPU 内存，省下 GPU 显存。计算仍可在 GPU 上执行，取决于搬运成本。</dd></dl><div class="insight"><strong>洞察点</strong><p>状态留在 CPU、算术放回 GPU，可以拆开决定。该案例用的是具备高带宽 CPU 与 GPU 互连的 GH200。换平台时应重新测搬运耗时和 GPU 空等。</p><div class="sources" aria-label="洞察参照"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener noreferrer">作者时间线与单项对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener noreferrer">团队发表的训练案例</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://pytorch.org/wp-content/uploads/2026/11/profiler.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://pytorch.org/wp-content/uploads/2026/11/profiler.png" alt="CPU 和 GPU 执行优化器矩阵迭代时的原始性能跟踪" decoding="async">
+      </a>
+      <figcaption>第 0 号进程 的性能时间线。上图由 Grace 执行矩阵迭代，反向结束后 GPU 有约 34 秒空闲。下图将这段计算交给 Hopper。<span class="credit">EUROPA 团队 · Figure 3 · <a href="https://pytorch.org/wp-content/uploads/2026/11/profiler.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="rsibench-infra">
+    <header>
+      <div class="meta"><span>AI Agent · 系统评测</span><span class="status">论文与公开结果</span><span>11 月 18 日首发 · 11 月 22 日修订</span></div>
+      <h2 id="rsibench-infra">RSIBench-Infra 要智能体交出可重新部署的系统优化</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>这组评测让智能体从可运行的训练和推理系统出发，允许同时改引擎、算子和指令层。共 16 个推理和 4 个训练任务，使用 NVIDIA GPU 或昇腾 NPU，任务规模最多 32 张加速卡。提交物是包含环境改动的镜像层，由评测端重新部署并按任务约束测整段性能。</p><p>论文列出一项监督微调提交，原始吞吐达到基线的 1.254 倍，但因质量检查没过，最终记零。项目已公开论文和结果，代码仍标为即将发布。</p></div></div><dl class="definition"><dt>OCI 镜像层</dt><dd>记录软件运行环境的一组文件变化。它能把依赖、二进制或配置变化和代码改动一起打包。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>镜像可复跑只是第一关，这个提速却记零的例子说明性能必须和质量一起验收。比较不同智能体时，用同一任务、同一预算，并一起看过线比例和通过后的提速。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/pdf/2611.24395v2" target="_blank" rel="noopener noreferrer">论文和质量门槛案例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.24395" target="_blank" rel="noopener noreferrer">预印本与版本</a><a href="https://rsibench-infra.github.io/" target="_blank" rel="noopener noreferrer">项目和公开结果</a></div></div></div></article>
+<article class="story" aria-labelledby="qwen-hosted-recovery">
+    <header>
+      <div class="meta"><span>AI Agent · 托管运行时</span><span class="status">v0.29.0 已发版</span><span>11 月 28 日</span></div>
+      <h2 id="qwen-hosted-recovery">Qwen Code 在调度服务故障切换后接续托管任务</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>在 Qwen Code 的托管模式中，调度服务故障切换时，一轮任务可能停在工具已执行、结果尚待确认的阶段。v0.29.0 让仍存活的执行端记录工具结果，核对原请求和检查点后继续原来的这一轮。</p><p>在共享 MySQL 的双调度服务定向测试里，故障发生在调度服务，执行端和原工作进程保持运行。作者报告，两种切换各产生一次文件编辑和一条结果日志，原任务各返回一个最终答复。</p></div></div><dl class="definition"><dt>Broker / Harness</dt><dd>Broker 是托管任务的调度服务，Harness 是负责继续执行模型和工具调用的执行端。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>文件修改在这两个用例里只发生一次。若托管任务还会提交代码，验收应覆盖提交已经生效、结果还没写入日志时的故障切换，并检查恢复后是否产生第二次提交。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/QwenLM/qwen-code/pull/18463" target="_blank" rel="noopener noreferrer">恢复边界和双实例验证</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/QwenLM/qwen-code/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">v0.29.0 发布说明</a><a href="https://github.com/QwenLM/qwen-code/pull/18455" target="_blank" rel="noopener noreferrer">校验与恢复实现</a><a href="https://github.com/QwenLM/qwen-code/pull/18463" target="_blank" rel="noopener noreferrer">双调度服务定向测试</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
