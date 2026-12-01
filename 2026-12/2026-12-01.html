@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-01</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-01">2026 年 12 月 1 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="libtt-tenstorrent">
+    <header>
+      <div class="meta"><span>AI 编译器 · 异构运行时</span><span class="status">论文与公开实现</span><span>11 月 25 日首发</span></div>
+      <h2 id="libtt-tenstorrent">Libtt 让 JAX 和 PyTorch 的部分 TPU 工作流跑到 Tenstorrent</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Libtt 把从 StableHLO 到 Tenstorrent 设备程序的编译器、多芯片运行时和算子打包成一个共享库。JAX 通过 PJRT 接入，PyTorch 通过 TorchTPU 接入，需要打开 Libtt 的 TPU 兼容模式。已有模型代码在支持范围内可沿用，但 TPU 专用算子需要替换或适配。代码已公开，Tenstorrent 的开发者门户已收录这项工作。</p><p>作者报告在四颗 Blackhole 上跑通了 SGLang 的 TorchTPU 路径和 TorchTitan 的训练工作流。单芯片 JAX 0.11.2 的选定测试里，26,110 个通过，1,663 个失败，另有 6,737 个跳过。</p></div></div><dl class="definition"><dt>PJRT</dt><dd>XLA 生态用于接设备插件的公共接口。StableHLO 是框架交给编译器的一套张量操作表示。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>共用接口可以保住框架入口，硬件专用算子仍要逐项查清。评估自家模型时，先查用到了哪些设备算子，再分别验证能否编译、数值是否一致、运行有多快。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/pdf/2611.34273#page=24" target="_blank" rel="noopener noreferrer">论文的框架兼容性与排除项</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.34273" target="_blank" rel="noopener noreferrer">论文及提交日期</a><a href="https://github.com/pcmoritz/libtt" target="_blank" rel="noopener noreferrer">公开实现和硬件要求</a><a href="https://docs.tenstorrent.com/tt-awesome/planet/" target="_blank" rel="noopener noreferrer">Tenstorrent 开发者门户</a><a href="https://arxiv.org/pdf/2611.34273#page=2" target="_blank" rel="noopener noreferrer">论文架构图所在页</a></div></div></div></article>
+<article class="story" aria-labelledby="iree-reshape-fusion">
+    <header>
+      <div class="meta"><span>AI 编译器 · 计算融合</span><span class="status">上游 PR 讨论中</span><span>12 月 1 日</span></div>
+      <h2 id="iree-reshape-fusion">IREE 调换形状重写顺序，给计算融合留出机会</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>矩阵乘的输出有时会先把多个维度压成一个，做完逐元素处理再展开。两条形状重写规则的先后顺序，会决定这步小操作是否被单独拆出来。IREE 提案让识别到的压平操作先移到逐元素计算之后，让逐元素计算有机会直接与矩阵乘融合。</p><p>作者把 f16 的 Gemma-4 E2B 导入并编译到面向 CPU 的 Flow 阶段，得到的静态调度单元从 148 个减到 136 个，可执行单元从 54 个减到 49 个。PR 给出编译产物对比，运行耗时还待测。</p></div></div><dl class="definition"><dt>Dispatch</dt><dd>编译器交给运行时调度的一块计算。编译产物中的个数和运行中实际发起的次数是两种口径。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>压平操作移到哪里，会影响小算子是否需要单独发起。要判断少掉的 12 个静态调度单元值多少，得在相同模型和目标 CPU 上测实际调用次数，以及中间张量搬运和请求时延。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/iree-org/iree/pull/25355" target="_blank" rel="noopener noreferrer">作者的编译产物对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/iree-org/iree/pull/25355" target="_blank" rel="noopener noreferrer">设计、测试和结果</a><a href="https://github.com/iree-org/iree/pull/25355/files" target="_blank" rel="noopener noreferrer">实际变更</a></div></div></div></article>
+<article class="story" aria-labelledby="anthropic-training-delay">
+    <header>
+      <div class="meta"><span>业界资讯 · 模型研发</span><span class="status">公司负责人披露</span><span>11 月 30 日</span></div>
+      <h2 id="anthropic-training-delay">Anthropic 把下一代模型的预训练推迟到明年 1 月</h2>
+    </header><div class="brief no-definition"><div class="brief-body"><div class="body-text"><p>Anthropic 首席执行官 Dario Amodei 说，公司把下一代前沿模型的预训练从 11 月推迟到最早 2027 年 1 月，延后至少六周，用来加强权重保护，并让模型行为更符合公司的安全要求。较小规模的内部研发仍在继续。如果到 1 月仍未达到公司的安全目标，预训练会继续延后。</p><p>他还披露一条内部试验规则。推动能力前沿的新模型训练完成后的头 14 天，公司暂缓用它研究如何提升后继模型的能力。确认适合内部使用后，仍可将它用于安全研究。</p></div></div><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>延期约束的是下一次开训，14 天规则约束的是新模型何时参与能力研发。之后的模型是否继续采用这条规则，是观察它会不会成为常规流程的一个信号。</p><div class="sources" aria-label="洞察参照"><a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2" target="_blank" rel="noopener noreferrer">Amodei 原文第五节</a></div></div><p class="follow"><mark>下次看</mark><span>看 1 月是否实际开训，以及公司是否披露延期所依据的验收条件。</span></p><div class="sources" aria-label="一手来源"><a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2" target="_blank" rel="noopener noreferrer">当事人披露及规则原文</a></div></div></div></article>
+<article class="story" aria-labelledby="llvm-formal-verification-tools">
+    <header>
+      <div class="meta"><span>传统工具链 · 正确性</span><span class="status">上游仓库已创建</span><span>12 月 1 日</span></div>
+      <h2 id="llvm-formal-verification-tools">LLVM 为验证工具建一个共享的测试库</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>编译器优化会把原程序换成另一段指令。Alive2、llubi、VeIR 和 Vellvm 等工具，从不同角度检查 LLVM 中间代码的语义。它们过去各自维护用例和预期结果。LLVM 项目新建公共仓库，计划把可共享的测试集中起来，由各工具记录自己的预期结果，再用持续集成运行这些工具。</p><p>仓库已创建，公共测试的组织方式和持续集成仍在筹建。各工具的实现继续留在自己的仓库。</p></div></div><dl class="definition"><dt>转换验证</dt><dd>检查一次编译优化前后的程序是否保持应有的语义。它可以用于发现某条优化规则在边界条件下改错了程序。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>用相同的输入跑多套工具，分歧就有了可复现的例子。先区分各工具覆盖的规则，再检查剩下的分歧来自 IR 规范还是工具实现。</p><div class="sources" aria-label="洞察参照"><a href="https://discourse.llvm.org/t/rfc-host-llvm-formal-verification-tools-as-part-of-llvm-project/92824/13" target="_blank" rel="noopener noreferrer">RFC 中的共享测试和持续集成计划</a></div></div><p class="follow"><mark>下次看</mark><span>看首批公共测试和持续集成何时落地，以及首个跨工具分歧怎样处理。</span></p><div class="sources" aria-label="一手来源"><a href="https://discourse.llvm.org/t/rfc-host-llvm-formal-verification-tools-as-part-of-llvm-project/92824/13" target="_blank" rel="noopener noreferrer">LLVM 社区进展</a><a href="https://github.com/llvm/formal-verification-tools" target="_blank" rel="noopener noreferrer">新建上游仓库</a></div></div></div></article>
+<article class="story" aria-labelledby="ascend-wait-source">
+    <header>
+      <div class="meta"><span>昇腾 · 算子性能分析</span><span class="status">诊断工具提案</span><span>11 月 30 日</span></div>
+      <h2 id="ascend-wait-source">昇腾 950DT 的算子分析提案，把长等待对应到生成源码</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>TileLang 昇腾适配仓的提案整理了两种找等待的方法。稀疏的设备打点能看一个阶段何时提交和执行。编译时保留调试信息，再用指令时间线，可以把等得久的指令对应到生成的 .asc 源码位置。</p><p>作者用 FlashMask 反向算子做离线回放。一个反例中，代理盯住局部等待，把更大范围的流水线改动排到了后面。两组同时改变了代理获得的分析指引和测量输入，实验还无法分开判断各自的影响。</p></div></div><dl class="definition"><dt>指令时间线</dt><dd>逐条记录指令执行时的活动。在这里能对应到生成源码，往回定位 TileLang 层仍需结合编译产物。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>某一行等得久，只说明值得顺着它查。决定先修哪一处时，应同时看整个阶段耗时和计算单元的忙闲，确认这段等待是否真的拖慢了流水线。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/283" target="_blank" rel="noopener noreferrer">作者实验和局部等待反例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/283" target="_blank" rel="noopener noreferrer">作者报告</a><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/283/files" target="_blank" rel="noopener noreferrer">脚本和测试变更</a></div></div></div></article>
+<article class="story spread" aria-labelledby="rust-maintainer-portrait"><div class="story-copy">
+    <header>
+      <div class="meta"><span>幕后故事 · 开源人物</span><span class="status">当事人访谈</span><span>11 月 2 日刊发</span></div>
+      <h2 id="rust-maintainer-portrait">从分析游戏回放到加入 Rust 编译器团队</h2>
+    </header><div class="body-text"><p>Anthony Bolden 在酒店值夜班时自学编程。他打《任天堂明星大乱斗》，想从几千份比赛回放里复盘自己的打法，先改造了一个 Python 解析器，又循着原作者的重写项目学会了 Rust。</p><p>后来，Windows 上的调试器看不清 Rust 数据，让他开始改工具。早期缺少能在 Windows 运行的调试信息测试，他用截图说明补丁效果。2026 年，他通过 Google Summer of Code 改进这套测试，随后受邀加入 Rust 编译器团队。</p><p>加入团队后，他说自己终于能给祖父母看 Rust 官网的团队页面，解释自己一直在做什么。</p></div><div class="insight"><strong>洞察点</strong><p>这段经历里，一个人反复遇到的调试问题，最后变成了项目可以持续验证的测试。可运行的构建和测试，也给下一个遇到问题的人留出了动手的入口。</p><div class="sources" aria-label="洞察参照"><a href="https://blog.rust-lang.org/inside-rust/2026/11/02/maintainer-spotlight-anthony-bolden-walnut356/" target="_blank" rel="noopener noreferrer">本人讲述调试测试经历</a></div></div><div class="sources" aria-label="一手来源"><a href="https://blog.rust-lang.org/inside-rust/2026/11/02/maintainer-spotlight-anthony-bolden-walnut356/" target="_blank" rel="noopener noreferrer">Inside Rust 专访</a><a href="https://github.com/rust-lang/rust/pull/133737" target="_blank" rel="noopener noreferrer">早期 Windows 调试支持改动</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://blog.rust-lang.org/inside-rust/2026/11/02/maintainer-spotlight-anthony-bolden-walnut356/anthony-bolden.jpg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://blog.rust-lang.org/inside-rust/2026/11/02/maintainer-spotlight-anthony-bolden-walnut356/anthony-bolden.jpg" alt="Rust 官方访谈刊登的 Anthony Bolden 肖像" decoding="async">
+      </a>
+      <figcaption>Anthony Bolden。本次访谈里，他从分析比赛回放讲到怎样用截图验证早期补丁。<span class="credit">Inside Rust 官方访谈原图 · <a href="https://blog.rust-lang.org/inside-rust/2026/11/02/maintainer-spotlight-anthony-bolden-walnut356/anthony-bolden.jpg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="loomkv-cache-compression"><div class="story-copy">
+    <header>
+      <div class="meta"><span>推理 · 内存与存储</span><span class="status">论文预印本</span><span>11 月 25 日首发</span></div>
+      <h2 id="loomkv-cache-compression">LoomKV 试着把显存和 SSD 里的 KV 缓存都压小</h2>
+    </header><div class="body-text"><p>长对话和代码助手会反复用到很长的上下文。LoomKV 把已经算出的键和值无损压缩。一种模式只压主机内存和 SSD，读回时解压到显存。另一种把 GPU 缓存也压起来，在注意力计算中直接读取压缩页并解压。</p><p>作者回放一段来自内部 AI IDE 的请求轨迹，用 Qwen3-30B-A3B、两卡张量并行、128 GB 内存和 512 GB SSD。两级缓存都紧时，只压外部层和连同显存一起压的有效吞吐分别为不压缩对照的 1.24 和 1.59 倍。在另一组容量宽裕的对照里，只压外部层最多损失 2.2% 的吞吐。</p></div><dl class="definition"><dt>有效吞吐</dt><dd>每分钟在延迟目标内完成的请求数。缓存放不下时，重新计算和排队会把它拉低。</dd></dl><div class="insight"><strong>洞察点</strong><p>先查是外部装不下可复用的上下文，还是 GPU 放不下更多并发请求。第一种可先只压外部层。显存容量吃紧时，再验证改注意力读取路径是否划算。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.32954v1#S8" target="_blank" rel="noopener noreferrer">表 V 和压缩开销实验</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.32954" target="_blank" rel="noopener noreferrer">论文及作者实验</a><a href="https://arxiv.org/html/2611.32954v1#S8.T5" target="_blank" rel="noopener noreferrer">AI IDE 回放对照表</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2611.32954v1/arch.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2611.32954v1/arch.svg" alt="LoomKV 只压缩外部存储或连同 GPU 缓存一起压缩的两种数据流" decoding="async">
+      </a>
+      <figcaption>图的两条路径对应不同的压缩落点。只压外部层时，读回的数据放进普通显存页。压 GPU 池时，解压融合到注意力计算里。<span class="credit">LoomKV 作者 · 论文图 2 · <a href="https://arxiv.org/html/2611.32954v1/arch.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="nemo-vr200-moe-recipes">
+    <header>
+      <div class="meta"><span>训练框架 · 开源模型</span><span class="status">配方已合入</span><span>12 月 1 日</span></div>
+      <h2 id="nemo-vr200-moe-recipes">NeMo 为八款大型专家模型补上 VR200 微调配方</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>NeMo AutoModel 在主线提供八款大型专家模型的两种微调配方，分别更新全部参数和使用 LoRA。以 DeepSeek-V4-Flash 为例，全参数配方用 16 卡、打包长度 16K，LoRA 配方用 4 卡、打包长度 24K。注意力和并行配置也随模型变化。</p><p>作者用真实权重在 VR200 上各跑 20 步，覆盖 16 套配置，部分运行基于较早的主线提交。这些短跑验证了配置可以启动训练，还没到常规保存检查点和验证的间隔。</p></div></div><dl class="definition"><dt>LoRA</dt><dd>冻结大部分原始权重，只训练少量附加参数，可以减少需要更新的参数和训练状态。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这两份 DeepSeek 配方给出了不同资源预算下的起点。要估算 LoRA 自身省了多少资源，需要对齐序列长度和训练设置，再比较显存、吞吐与长跑质量。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/NVIDIA-NeMo/Automodel/pull/4935" target="_blank" rel="noopener noreferrer">作者的配置和运行记录</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/NVIDIA-NeMo/Automodel/pull/4935" target="_blank" rel="noopener noreferrer">合入 PR 与实测表</a><a href="https://github.com/NVIDIA-NeMo/Automodel/pull/4935/files" target="_blank" rel="noopener noreferrer">配方实际改动</a></div></div></div></article>
+<article class="story" aria-labelledby="aws-quick-office">
+    <header>
+      <div class="meta"><span>业界资讯 · Agent 产品</span><span class="status">分批预览</span><span>11 月 30 日公告</span></div>
+      <h2 id="aws-quick-office">AWS Quick 要把 Agent 放进文档、表格和演示</h2>
+    </header><div class="brief no-definition"><div class="brief-body"><div class="body-text"><p>Amazon 公布 Quick 的办公套件计划。Quick Docs 计划 12 月向客户开放预览，Quick Sheets 和 Quick Slides 计划在 2027 年 1 月预览。公告当天开放预览的包括面向多个行业的工具目录，以及在用户批准后把任务说明交给编码助手 Kiro 的功能。</p><p>Amazon 举例，订单在客户管理系统里变更之后，Quick 可提出带原始来源的表格更新建议，由用户选择是否采纳。</p></div></div><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这类表格建议的价值很大一部分来自可核对。真正接进工作流时，应看原始记录能否按权限打开，以及用户能否确认它改的是哪一行、依据是什么。</p><div class="sources" aria-label="洞察参照"><a href="https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work" target="_blank" rel="noopener noreferrer">产品公告里的表格示例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work" target="_blank" rel="noopener noreferrer">Amazon 公布的功能和时间表</a><a href="https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html" target="_blank" rel="noopener noreferrer">AWS Quick 版本记录</a></div></div></div></article>
+<article class="story" aria-labelledby="gcc-reflection-default">
+    <header>
+      <div class="meta"><span>传统编译器 · C++26</span><span class="status">元函数已合入 · 默认开关仍提议</span><span>12 月 1 日补丁更新</span></div>
+      <h2 id="gcc-reflection-default">GCC 讨论让 C++26 构建默认可用静态反射</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>C++26 的反射让代码在编译时询问类型和成员的信息，并据此生成代码。GCC 主线最近补了一批元函数，例如判断一次调用是否合法、是否可能抛出异常，以及返回类型是什么。</p><p>另一份 12 月 1 日更新的补丁提议，在选择 C++26 或更新的语言模式时默认开启反射开关 -freflection。它仍在邮件列表讨论，GCC 17 的最终默认行为待确定。</p></div></div><dl class="definition"><dt>静态反射</dt><dd>编译时查看代码自己的结构。一个常见想法是读取类型字段，再生成重复的处理代码。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>如果默认开关落地，项目会更容易在普通 C++26 构建里尝试反射。跨编译器项目仍应实际编译所需的反射用法，因为打开开关只回答了能否进入这条路径。</p><div class="sources" aria-label="洞察参照"><a href="https://gcc.gnu.org/pipermail/gcc-patches/2026-November/741690.html" target="_blank" rel="noopener noreferrer">默认开启补丁与讨论</a></div></div><p class="follow"><mark>下次看</mark><span>看默认开关是否合入，以及 GCC 17 发布时哪些反射能力可以通过特性宏或编译探测确认。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/gcc-mirror/gcc/commit/d208fea15ab3e3b66e43c30fb2080b21b49ed0b6" target="_blank" rel="noopener noreferrer">已合入的元函数</a><a href="https://gcc.gnu.org/pipermail/gcc-patches/2026-November/741690.html" target="_blank" rel="noopener noreferrer">GCC 邮件列表</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
