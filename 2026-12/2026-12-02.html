@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-02</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-02">2026 年 12 月 2 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story spread" aria-labelledby="torchtlx-inductor"><div class="story-copy">
+    <header>
+      <div class="meta"><span>AI 编译器 · GPU 内核</span><span class="status">项目作者发布</span><span>12 月 2 日北京时间</span></div>
+      <h2 id="torchtlx-inductor">TorchInductor 让硬件专用的 TLX 内核参与选优</h2>
+    </header><div class="body-text"><p>Meta 和 AMD 在 PyTorch 项目博客介绍 TorchTLX。它接到已有的 torch.compile 入口，在满足硬件、数据类型和布局等条件时，Inductor 能把 TLX 内核模板与其他实现一起选优。使用时需要 fbtriton 或带 utlx 插件的 Triton，例如设置 TORCHINDUCTOR_TLX_MODE=allow 让模板参与比较。模板作者则可直接安排搬运、计算和同步。</p><p>作者在 H100 的融合双 LayerNorm 内核里，把跨归约还要用的中间数据留在共享内存，省掉各 12 MiB 的显存写入和回读。这个内核从 48.6 微秒降到 36.5 微秒。文章列出 NVIDIA 和 AMD 的接入范围，这组数据来自 H100。</p></div><dl class="definition"><dt>TLX</dt><dd>面向 GPU 的内核编写接口。在这里，模板作者可以显式安排某块数据何时搬、何时算、何时等。</dd></dl><div class="insight"><strong>洞察点</strong><p>双 LayerNorm 的中间量原本要写回显存再读出来，留在片上能省去这次往返。换 GPU 或输入形状时，要重测整个融合内核，并看额外占用的共享内存会不会限制并行。</p><div class="sources" aria-label="洞察参照"><a href="https://pytorch.org/blog/torchtlx/" target="_blank" rel="noopener noreferrer">H100 双 LayerNorm 阶段和计时</a></div></div><div class="sources" aria-label="一手来源"><a href="https://pytorch.org/blog/torchtlx/" target="_blank" rel="noopener noreferrer">接入路径、配置及作者实验</a><a href="https://github.com/facebookexperimental/triton/pull/3592" target="_blank" rel="noopener noreferrer">对应 H100 优化代码</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://pytorch.org/wp-content/uploads/2026/11/fig06_h100_smem_retention.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://pytorch.org/wp-content/uploads/2026/11/fig06_h100_smem_retention.svg" alt="TorchTLX 在 H100 双 LayerNorm 内核中保留共享内存数据" decoding="async">
+      </a>
+      <figcaption>H100 的双 LayerNorm 示例。中间结果留在块内共享内存，供后续归约和输出阶段读取。<span class="credit">Meta 与 AMD 作者 · PyTorch 博客图 6 · <a href="https://pytorch.org/wp-content/uploads/2026/11/fig06_h100_smem_retention.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="deepinfer-ascend-production"><div class="story-copy">
+    <header>
+      <div class="meta"><span>推理 · 昇腾运行时</span><span class="status">代码和测量公开</span><span>12 月 1 日代码提交</span></div>
+      <h2 id="deepinfer-ascend-production">DeepInfer 公开昇腾 950DT 的一批推理优化</h2>
+    </header><div class="body-text"><p>DeepSeek 在 DeepInfer 开源仓更新了 DeepSeek-V4.1-Flash 的昇腾生产推理路径，公开融合注意力、原生 DeepSelect 和专家权重搬运等优化。昇腾路径的文档要求 aarch64 主机和 CANN 9.3，还增加了批次不变与确定性采样的配置说明。</p><p>作者分别用 8 张昇腾 950 测提示处理、64 张测生成，每组均在一个互连域内。开源示例提供离线引擎。要组成完整在线服务，还要接入独立缓存系统、阶段拆分和跨副本负载均衡。</p></div><dl class="definition"><dt>批次不变</dt><dd>同一个输入即使与不同请求凑成一批，仍应产生一致的结果。项目文档给出了启用条件。</dd></dl><div class="insight"><strong>洞察点</strong><p>单个互连域的扫点能用来核对引擎和算子。估计真实服务能力时，还要用实际输入分布，测出缓存命中和跨副本排队对尾延迟的影响。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/README.md" target="_blank" rel="noopener noreferrer">固定版本的基准与部署边界</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/deepseek-ai/DeepInfer/commit/700814822b63fd04b73146b7deb346380cd90351" target="_blank" rel="noopener noreferrer">公开代码提交</a><a href="https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/README.md" target="_blank" rel="noopener noreferrer">硬件要求及基准</a><a href="https://github.com/deepseek-ai/DeepInfer/blob/700814822b63fd04b73146b7deb346380cd90351/doc/inference_deployment_qa.md" target="_blank" rel="noopener noreferrer">作者部署问答</a><a href="https://finance.sina.com.cn/jjxw/2026-12-01/doc-inkarxcw7326129.shtml" target="_blank" rel="noopener noreferrer">DeepSeek 的同期说明（署名转载）</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://raw.githubusercontent.com/deepseek-ai/DeepInfer/700814822b63fd04b73146b7deb346380cd90351/doc/images/decode_pareto_ascend.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://raw.githubusercontent.com/deepseek-ai/DeepInfer/700814822b63fd04b73146b7deb346380cd90351/doc/images/decode_pareto_ascend.png" alt="DeepInfer 在昇腾 950 生成阶段的吞吐和单用户速度曲线" decoding="async">
+      </a>
+      <figcaption>作者在单互连域的 64 张昇腾 950 上测试生成阶段，图中是每卡输出吞吐与单用户速度的取舍。<span class="credit">DeepSeek 官方仓原图 · <a href="https://raw.githubusercontent.com/deepseek-ai/DeepInfer/700814822b63fd04b73146b7deb346380cd90351/doc/images/decode_pareto_ascend.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="aws-trainium3sr"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界资讯 · 云与芯片</span><span class="status">有限预览</span><span>12 月 2 日北京时间</span></div>
+      <h2 id="aws-trainium3sr">AWS 把读提示和生成答案交给两类芯片</h2>
+    </header><div class="body-text"><p>AWS 在 re:Invent 公布 Trainium3SR。已有的 Trainium3 负责读提示并建立上下文缓存，另加一颗以片上 SRAM 为主要特征的芯片，负责逐步生成答案。两类芯片由高速网络和同一套软件协调，系统当天进入有限预览。</p><p>Amazon 用自家的编码模型 Ergo 展示这条路径，报告单用 Trainium3 时超过 400 输出 token/s，组合后最高 2,200。两个数字均来自 AWS 对 Ergo 的展示，公告公开的负载条件有限。</p></div><dl class="definition"><dt>SRAM</dt><dd>这里用的高速静态内存。AWS 将它用于加快生成时的数据读取。</dd></dl><div class="insight"><strong>洞察点</strong><p>换芯片会改变生成阶段的耗时，用户仍要先等提示读完。看两颗芯片在实际服务中的效果，应固定模型、提示长度和并发，对照首字延迟、逐 token 延迟与功耗。</p><div class="sources" aria-label="洞察参照"><a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip" target="_blank" rel="noopener noreferrer">AWS 设备分工与 Ergo 数字</a></div></div><p class="follow"><mark>下次看</mark><span>看有限预览何时扩大，以及首个第三方模型是否公布同负载下的完整延迟和能效对照。</span></p><div class="sources" aria-label="一手来源"><a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip" target="_blank" rel="noopener noreferrer">AWS 硬件公告</a><a href="https://www.aboutamazon.com/amazon-ergo" target="_blank" rel="noopener noreferrer">Ergo 模型发布</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://assets.aboutamazon.com/af/f5/3c065e9f4eef904c69a4c84010eb/chips-9.jpeg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://assets.aboutamazon.com/af/f5/3c065e9f4eef904c69a4c84010eb/chips-9.jpeg" alt="Amazon 在 Trainium3SR 公告中刊出的硬件照片" decoding="async">
+      </a>
+      <figcaption>AWS 公告配图中的 Trainium3SR 硬件。芯片分工和 Ergo 测试口径见发布正文。<span class="credit">Amazon 新闻稿原图 · <a href="https://assets.aboutamazon.com/af/f5/3c065e9f4eef904c69a4c84010eb/chips-9.jpeg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="tilelang-window-topk">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾</span><span class="status">主线样例已合入</span><span>12 月 1 日</span></div>
+      <h2 id="tilelang-window-topk">昇腾窗口 TopK 样例开始按片上容量选择算法</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>每个查询可在不同的窗口里选出得分最高的 K 项。TileLang 昇腾适配仓此前先加了窗口、排序键和填充的输入准备。这次把实际选择加进独立样例，输出原数组里的位置，短窗口用约定值补齐。</p><p>能放进 96 KiB 片上缓冲预算的行用驻留 SIMD，超长但属于单组的行可用流式 SIMD，其余符合条件的行走基数选择。作者还记录了 CANN 8.5.0 CI 的一个反例。长度 16,384 被块大小整除时曾输出全补位，改为保留尾段的分块并关闭自动多缓冲后规避。 作者尚未定位到具体的后端原因。</p></div></div><dl class="definition"><dt>窗口 TopK</dt><dd>只在每个查询自己的有效区间内挑最高分。每个窗口长短不同，决定了能否一次把数据放进片上。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这次整除与带尾段的结果不同，验收应先把两类形状放到同一版编译器和设备上逐项比对。正确性确认后，再量片上容量分界处各条选择路径的实际延迟。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/284" target="_blank" rel="noopener noreferrer">实现限制和分块对照</a></div></div><p class="follow"><mark>下次看</mark><span>看不同 CANN 版本是否能恢复整除分块，以及是否出现覆盖各算法的实际设备对照。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/284" target="_blank" rel="noopener noreferrer">合入的选择和分派</a><a href="https://github.com/tile-ai/tilelang-mlir-ascend/pull/282" target="_blank" rel="noopener noreferrer">前置输入准备</a><a href="https://github.com/tile-ai/tilelang-mlir-ascend/blob/1fc2f32a3da3a210c6ab900eb4d0a933480b0e0f/examples/topk_select/README.md" target="_blank" rel="noopener noreferrer">固定版本的算法和已知限制</a></div></div></div></article>
+<article class="story" aria-labelledby="llvm-last-call-inline">
+    <header>
+      <div class="meta"><span>传统编译器 · 内联</span><span class="status">LLVM RFC</span><span>12 月 2 日</span></div>
+      <h2 id="llvm-last-call-inline">函数只有一处调用点，LLVM 该给多少内联优惠</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>LLVM 有一条旧规则，被视为模块内、只有一处活跃使用、且该处是直接调用的函数，符合条件时可获得很大的内联成本优惠。原意是把函数体放到调用处后，编译器有机会删除原来的函数体。</p><p>新提案指出，ThinLTO 可能让多个很少走到的处理函数变成这类候选，层层内联后都挤进一个频繁执行的函数。发帖者建议限制优惠的范围，社区同时讨论代码布局能否解决这个问题，补丁与对照数据仍待补齐。</p></div></div><dl class="definition"><dt>ThinLTO</dt><dd>一种链接时优化方式。编译器可以跨编译单元查看调用关系，其中一些函数因而能被当作内部使用。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>内联可以省掉独立函数体，也可能让频繁执行的函数变大。验收时应一起量热函数的字节数、整个二进制的大小，以及真实负载的指令缓存缺失。</p><div class="sources" aria-label="洞察参照"><a href="https://discourse.llvm.org/t/rfc-lastcalltostaticbonus-rebalance-a-code-size-heuristic-against-runtime-performance/93028" target="_blank" rel="noopener noreferrer">内联优惠的讨论</a></div></div><div class="sources" aria-label="一手来源"><a href="https://discourse.llvm.org/t/rfc-lastcalltostaticbonus-rebalance-a-code-size-heuristic-against-runtime-performance/93028" target="_blank" rel="noopener noreferrer">LLVM 论坛提案</a><a href="https://raw.githubusercontent.com/llvm/llvm-project/f5692d3e3db521cda20adad48bc186168e8d075a/llvm/lib/Analysis/InlineCost.cpp" target="_blank" rel="noopener noreferrer">当前内联检查代码</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="clangir-david-rivera"><div class="story-copy">
+    <header>
+      <div class="meta"><span>幕后故事 · 开源人物</span><span class="status">作者复盘 · 原型</span><span>11 月 30 日刊发</span></div>
+      <h2 id="clangir-david-rivera">写了两轮几乎没提速的优化后，他换了一个问题</h2>
+    </header><div class="body-text"><p>在加拿大读本科的 David Rivera 参加 LLVM 的 Google Summer of Code 时，想让编译器同时看见 CUDA 或 HIP 的主机端调用和 GPU 上执行的函数。他先试了传递常量和启动配置，在 PolyBench 里都没测到明显提速。</p><p>真正让他意外的是另一条线索。在他测试的一些 CUDA 样例里，主机端分别申请了几个缓冲区，GPU 的编译阶段原先看不到这些分配。把这条信息传过去后，部分后续优化才跑得更好。Rivera 还在 LLVM 开发者会议上第一次见到了只在代码审查里打过交道的维护者。部分基础代码已合入，完整流程仍在原型分支。</p><p>他在试验中先手工加上编译器可能推导出的线索，观察后续优化是否采用它、生成的指令是否改变，再决定要不要写完整分析。</p></div><dl class="definition"><dt>别名分析</dt><dd>编译器判断两个指针有没有可能指向重叠的内存。能证明它们互不重叠时，一些操作就有了重排空间。</dd></dl><div class="insight"><strong>洞察点</strong><p>先给一个样例手工加上这条信息，确认后续优化真的用上了，再做完整分析。这样能尽早排除没有实测收益的方案。</p><div class="sources" aria-label="洞察参照"><a href="https://blog.llvm.org/posts/2026-gsoc-cir-offload-merge/#what-i-learned" target="_blank" rel="noopener noreferrer">作者复盘中的 What I learned</a></div></div><div class="sources" aria-label="一手来源"><a href="https://blog.llvm.org/posts/2026-gsoc-cir-offload-merge/" target="_blank" rel="noopener noreferrer">作者本人复盘及原型状态</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://blog.llvm.org/img/gsoc26-cir-offload-merge-driver.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://blog.llvm.org/img/gsoc26-cir-offload-merge-driver.png" alt="ClangIR 原型合并主机和设备中间代码的流程" decoding="async">
+      </a>
+      <figcaption>主机端和设备端先分别产生中间代码，再短暂合到一起做跨边界优化，最后回到各自的编译流程。图中展示的是原型。<span class="credit">David Rivera · LLVM 项目博客原图 · <a href="https://blog.llvm.org/img/gsoc26-cir-offload-merge-driver.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="pocketrl-5090"><div class="story-copy">
+    <header>
+      <div class="meta"><span>训练 · 强化学习</span><span class="status">论文与公开代码</span><span>11 月 28 日北京时间首发</span></div>
+      <h2 id="pocketrl-5090">PocketRL 用一张 RTX 5090 跑通 7B 模型强化学习后训练</h2>
+    </header><div class="body-text"><p>强化学习后训练既要让模型生成答案，也要根据奖励更新权重。PocketRL 让训练和生成共用一份 BF16 权重，每项另存少量舍入余数，并让优化器只维护梯度投影后的较小状态，压低显存开销。</p><p>作者用一张 32 GB RTX 5090 对现成的 Qwen2.5-Math-7B 做数学强化学习后训练，用时 7.3 小时，峰值显存 22.5 GiB，训练没有使用 CPU 卸载。按论文采集的租价估计，该次训练的 GPU 租用约为 4.71 美元，估算未计入独立评测、空闲时段和存储。</p></div><dl class="definition"><dt>可验证奖励</dt><dd>比如数学题有可检查的答案，程序可以判分，再用得分来更新模型。</dd></dl><div class="insight"><strong>洞察点</strong><p>共享权重和缩小优化器状态，让这个数学后训练实验装进了单卡。换任务时起码要同时复测峰值显存和训练后的模型质量。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.37942v1" target="_blank" rel="noopener noreferrer">论文的训练配置、峰值及成本</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.37942" target="_blank" rel="noopener noreferrer">论文与版本记录</a><a href="https://github.com/dualverse-ai/pocketrl" target="_blank" rel="noopener noreferrer">作者实现和配方</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://dualverse-ai.github.io/pocketrl/site-assets/method.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://dualverse-ai.github.io/pocketrl/site-assets/method.png" alt="PocketRL 的梯度投影与训练和生成共用权重" decoding="async">
+      </a>
+      <figcaption>左侧将梯度投影到较小的空间，右侧让训练和生成共享一份低精度权重，训练额外保存舍入余数。<span class="credit">PocketRL 作者项目页原图 · <a href="https://dualverse-ai.github.io/pocketrl/site-assets/method.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="cudnn-linear-attention">
+    <header>
+      <div class="meta"><span>训练 · 线性注意力</span><span class="status">论文修订 · 框架接入</span><span>11 月 27 日论文首发 · 12 月 1 日接入</span></div>
+      <h2 id="cudnn-linear-attention">cuDNN 为五种线性注意力提供训练内核，Megatron 接入其中一种</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>NVIDIA 的 FROST 为 Mamba-2、Gated DeltaNet 等五种线性注意力提供 Blackwell 上的前向和反向内核。每个方向使用一个持久主内核，把 FP32 递推状态留在片上的张量存储。样本与注意力头不足以占满 GPU 时，可以把序列分段，再用状态摘要衔接。</p><p>12 月 1 日，Megatron-LM 将 Gated DeltaProduct 的训练接到 cuDNN，多卡分段时也使用它的状态摘要。该训练路径默认选择 cuDNN，需安装前端 1.33.0 或更高版本。用户也可显式选择 FLA。</p></div></div><dl class="definition"><dt>线性注意力</dt><dd>这里指用一个固定大小的状态滚动地处理序列，因此每步更新不需要重新查看全部历史 token。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>片上驻留省下的是本地访存，多卡分段还要交接状态。要看 Gated DeltaProduct 的整网训练是否变快，应固定模型和卡数，同时量算子、状态通信和训练步耗时。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.36424v2#S6" target="_blank" rel="noopener noreferrer">论文里的状态摘要和训练内核</a><a href="https://github.com/NVIDIA/Megatron-LM/pull/8282" target="_blank" rel="noopener noreferrer">Megatron GDP 接入</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.36424" target="_blank" rel="noopener noreferrer">作者论文及修订记录</a><a href="https://docs.nvidia.com/cudnn/operations/LinearAttention" target="_blank" rel="noopener noreferrer">cuDNN 前端功能表</a><a href="https://github.com/NVIDIA/Megatron-LM/commit/c27e73bf7a22d94ed36ce108778a114569433c28" target="_blank" rel="noopener noreferrer">Megatron-LM 合入提交</a></div></div></div></article>
+<article class="story" aria-labelledby="cerebras-nvidia-dynamo">
+    <header>
+      <div class="meta"><span>业界资讯 · 跨厂商合作</span><span class="status">参考设计与部署计划</span><span>12 月 1 日美东公布</span></div>
+      <h2 id="cerebras-nvidia-dynamo">Cerebras 与英伟达合作，把一次推理分给两个系统</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>双方在华盛顿 GTC 宣布多年合作。首版参考设计让 NVIDIA GB300 NVL72 处理提示，再把注意力缓存传给 Cerebras CS-3 生成 token。Dynamo 负责路由和调度，运行在 NVIDIA GPU 一侧的 KVPortal 经 RoCE 搬运缓存。</p><p>Cerebras 正把这套设计接到自己的云，预计 2026 年内向云用户提供初版。公告称客户机房的部署已经开始。Rubin 与 CS-4、CS-5 列在 2027 年路线图，双方尚未公布同负载的端到端对照。</p></div></div><dl class="definition"><dt>KV 缓存</dt><dd>模型读完提示后留下的注意力中间数据。负责生成答案的设备需要接到它，才能接着往下算。 这里通过支持远程直接内存访问的以太网协议 RoCE 交接。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>分开部署后，可以按读提示和生成各自的负载来调设备数量。收益是否成立，取决于缓存传输和两侧排队加起来花多少时间，尤其要看长提示下的尾延迟。</p><div class="sources" aria-label="洞察参照"><a href="https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference" target="_blank" rel="noopener noreferrer">两侧设备与缓存传输的参考设计</a></div></div><p class="follow"><mark>下次看</mark><span>看 Cerebras Cloud 实际开放日期，以及同一模型、相同并发下缓存搬运和尾延迟的公开测量。</span></p><div class="sources" aria-label="一手来源"><a href="https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference" target="_blank" rel="noopener noreferrer">NVIDIA 参考设计与可用性</a><a href="https://www.cerebras.ai/press-release/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference" target="_blank" rel="noopener noreferrer">Cerebras 联合公告</a></div></div></div></article>
+<article class="story" aria-labelledby="llamacpp-vulkan-iq">
+    <header>
+      <div class="meta"><span>推理运行时 · Vulkan</span><span class="status">b12909 预发布版</span><span>12 月 2 日</span></div>
+      <h2 id="llamacpp-vulkan-iq">llama.cpp 给 Vulkan 低比特推理换了查表位置</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>部分低比特权重在计算时要先查表还原。Vulkan 后端过去把 IQ1、IQ2 和 IQ3 的表放在着色器常量数组里。NVIDIA GPU 上，同一组线程查不同表项时会分次完成。新版本改成设备初始化时把表一次上传，每个工作组再从存储缓冲把表搬到共享内存。</p><p>提交者在 12 GB RTX 3060 上测 Qwen2.5 7B 的 IQ1_S 版本，生成 128 个 token 的速度从 48.6 到 101.6 token/s，另测的 512-token 提示处理接近前值。一位审阅者报告复现了收益趋势，维护者在所测 AMD 和 Intel 平台上未见类似增益。</p></div></div><dl class="definition"><dt>量化查表</dt><dd>一些低比特编码把一组权重压成索引，计算时据此找回这一组对应的数值。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>换了读表路径后，这个模型的收益主要出现在生成阶段。换显卡或量化格式时，用相同输入把提示处理和生成各测一遍。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/ggml-org/llama.cpp/pull/32915" target="_blank" rel="noopener noreferrer">提交者对照及维护者的跨设备反馈</a><a href="https://github.com/ggml-org/llama.cpp/issues/32912" target="_blank" rel="noopener noreferrer">Qwen2.5 实际对照表</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/ggml-org/llama.cpp/releases/tag/b12909" target="_blank" rel="noopener noreferrer">发布版本</a><a href="https://github.com/ggml-org/llama.cpp/pull/32915" target="_blank" rel="noopener noreferrer">实现与测试讨论</a><a href="https://github.com/ggml-org/llama.cpp/issues/32912" target="_blank" rel="noopener noreferrer">提交者的型号和分阶段实测</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
