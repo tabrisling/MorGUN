@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-03</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-03">2026 年 12 月 3 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story spread" aria-labelledby="iree-hexagon-driver"><div class="story-copy">
+    <header>
+      <div class="meta"><span>AI 编译器 · 移动 NPU</span><span class="status">驱动骨架已合入 · 实验构建</span><span>12 月 2 日</span></div>
+      <h2 id="iree-hexagon-driver">IREE 把 Qualcomm Hexagon 接到运行时，手机已能列出设备</h2>
+    </header><div class="body-text"><p>IREE 主线合入 Qualcomm Hexagon 驱动的第一阶段。Android arm64 主机通过 FastRPC 和芯片上的计算单元 CDSP 通信。驱动实现了列出和打开设备的接口，作者公开的 OnePlus 13 日志确认列出了设备。构建时要显式选择这个实验驱动。</p><p>作者接着在手机上尝试运行模型，运行时报告尚未实现可执行文件接口。设备内存分配、程序加载和执行还需要后续实现。</p></div><dl class="definition"><dt>HAL</dt><dd>框架与具体设备之间的硬件抽象层。这里先把设备发现和打开做成 IREE 可以调用的入口。</dd></dl><div class="insight"><strong>洞察点</strong><p>手机能列出设备，先说明主机与 CDSP 的通信通了。下一次判断能否实用，要看同一个主线构建能否分配设备内存并跑完一个小算子。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/iree-org/iree/pull/25188" target="_blank" rel="noopener noreferrer">上游代码与 OnePlus 13 的验证范围</a></div></div><p class="follow"><mark>下次看</mark><span>看首个支持内存分配、加载和执行的示例何时进入主线，以及它在哪些 Android 设备上可复现。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/iree-org/iree/pull/25188" target="_blank" rel="noopener noreferrer">IREE 合入记录与设备验证</a><a href="https://github.com/iree-org/iree/blob/ef462f6229292b42ea05369a4a290de6e5a72266/experimental/runtime/src/iree/hal/drivers/hexagon/README.md" target="_blank" rel="noopener noreferrer">固定版本的驱动 README</a><a href="https://www.roofline.ai/news/news-maximilian-bartel-iree-tsc-chair" target="_blank" rel="noopener noreferrer">通用分层图的出处</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://cdn.prod.website-files.com/691c3b22c31ce2676bca90eb/6ac7d5c5afeb31fb60910f43_iree-roofline-layers.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://cdn.prod.website-files.com/691c3b22c31ce2676bca90eb/6ac7d5c5afeb31fb60910f43_iree-roofline-layers.svg" alt="Roofline 介绍 IREE 编译器和运行时的通用分层图" decoding="async">
+      </a>
+      <figcaption>Roofline 描述的 IREE 整体结构。本次合入只涉及运行时侧的 Hexagon 实验驱动。<span class="credit">Maximilian Bartel · Roofline 原图 · <a href="https://cdn.prod.website-files.com/691c3b22c31ce2676bca90eb/6ac7d5c5afeb31fb60910f43_iree-roofline-layers.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="tilelang-ascend-scalar-addressing">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾内存布局</span><span class="status">主线修复已合入</span><span>12 月 2 日</span></div>
+      <h2 id="tilelang-ascend-scalar-addressing">TileLang 昇腾把标量读的行距交回后端计算</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>在 TileLang 的 T.tile 路径里，程序按一行一行的逻辑坐标访问元素。片上统一缓冲却可能为了 32 字节对齐在行尾加空位。以前，多维标量读可能按没有补齐的行距计算地址，例如读第二行第 4 个元素时，可能取到错误位置。</p><p>现在前端传逻辑偏移，PTO 和 AscendC 的对应路径按照最终存储空间和行距换算地址。UB 行可以补齐，走全局内存的标量继续按稠密布局读取。PTO 同时换用流水线屏障，作者在 Ascend 910B3、CANN 9.0.0 上验证了相关屏障场景。补充用例还检查了片上行尾补齐和全局内存标量读。</p></div></div><dl class="definition"><dt>统一缓冲 UB</dt><dd>昇腾向量路径用的一块片上内存。逻辑上相邻的两行，在物理内存里可能隔着对齐空位。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这个错误要等到访问后面的行才更容易露出来。类似回归应同时测需要补齐和恰好对齐的行宽，再对照同一个逻辑坐标从片上和全局内存读回的值。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/tile-ai/tilelang-ascend/commit/52ef801f0f05b36ad10701cb02eaf7e9ab80e865" target="_blank" rel="noopener noreferrer">固定提交中的地址换算和回归</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang-ascend/commit/52ef801f0f05b36ad10701cb02eaf7e9ab80e865" target="_blank" rel="noopener noreferrer">主线提交及验证记录</a><a href="https://github.com/tile-ai/tilelang-ascend/pull/1785" target="_blank" rel="noopener noreferrer">PR 技术说明</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="gemini-4-live"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界资讯 · 语音产品</span><span class="status">分渠道上线</span><span>12 月 2 日公告</span></div>
+      <h2 id="gemini-4-live">Google 更新 Gemini 实时语音，编程助手也能边干活边听</h2>
+    </header><div class="body-text"><p>Google 发布两个实时语音模型。Gemini 4 Live 面向可打断的对话，在 Gemini 应用中推出，也已在 Antigravity 开放预览。Gemini 4 Live Translate 面向同声传译，覆盖 70 多种语言，正逐步推到 Google Translate 和 Meet。两个模型也在向 AI Studio 和 Gemini Live API 推出预览。</p><p>Google 报告，新版对话模型在发布文引用的评测中，首段音频延迟为 0.39 秒，上一版 Gemini 3.8 Live 超过 1 秒。Antigravity 的桌面和命令行语音模式允许人听进度、在任务进行时插话改方向。</p></div><div class="insight"><strong>洞察点</strong><p>首段音频来得快，能减少对话等待。对于边说边做的助手，还应看打断之后旧动作何时停止、工具没返回时是否能给出清楚的进度。</p><div class="sources" aria-label="洞察参照"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener noreferrer">发布文中的语音模式和测试</a></div></div><div class="sources" aria-label="一手来源"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener noreferrer">Google 发布及渠道说明</a><a href="https://ai.google.dev/gemini-api/docs/live" target="_blank" rel="noopener noreferrer">Gemini Live API 文档</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/A2A_Gemini_4_Live__benchmark__AA.height-605.format-webp.webp" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/A2A_Gemini_4_Live__benchmark__AA.height-605.format-webp.webp" alt="Google 发布文引用的首段音频时延比较图" decoding="async">
+      </a>
+      <figcaption>发布文中的首段音频时延评测。此指标衡量模型何时开始发声，实际任务还可能涉及搜索或调用工具。<span class="credit">Google 官方发布文配图 · <a href="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/A2A_Gemini_4_Live__benchmark__AA.height-605.format-webp.webp" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="lld-macho-function-starts">
+    <header>
+      <div class="meta"><span>传统工具链 · 链接</span><span class="status">LLVM 主线已合入</span><span>12 月 3 日</span></div>
+      <h2 id="lld-macho-function-starts">LLD 复用排好的地址，少给 Mach-O 函数入口排一次序</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>链接器写入 Mach-O 的函数入口表时，过去要扫一遍符号，再按地址排序。Jez Ng 的改动利用代码段已完成布局的顺序收集这些入口，同时更换了压缩编码用的缓冲。</p><p>作者用该 PR 的早期版本在 M4 Mac mini 上链接 Chromium，做了 30 对测量。单线程下，写元数据的 __LINKEDIT 阶段耗时下降 18.2%–19.6%，总耗时下降 1.5%–3.5%，均为 95% 置信区间。全核测试的总耗时 95% 置信区间跨过零，公开记录里未见该补丁最终版本的重跑结果。作者推测，写符号表的开销盖过了这段节省。</p></div></div><dl class="definition"><dt>Mach-O</dt><dd>macOS 等系统使用的二进制格式。函数入口表记录函数地址，供后续定位。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同一项工作在单线程里省下了时间，到了全核构建里，整体收益就不明确了。若目标是缩短日常构建，先看函数表和符号表各自在何时写完，哪个步骤决定链接何时能结束。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/llvm/llvm-project/pull/247021" target="_blank" rel="noopener noreferrer">提交者的线程数对照和阶段分析</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/pull/247021" target="_blank" rel="noopener noreferrer">合入 PR 与测量方法</a></div></div></div></article>
+<article class="story spread" aria-labelledby="arknife-tensor-layout"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 代码生成与布局</span><span class="status">预印本</span><span>11 月 10 日首发</span></div>
+      <h2 id="arknife-tensor-layout">Arknife 让指令自己声明想要怎样摆放张量</h2>
+    </header><div class="body-text"><p>这篇独立于 IREE 的预印本研究另一层问题：同一个张量交给不同硬件指令时，往往要换一套布局。Arknife 把指令对寄存器、执行单元和元素排列的要求写进目标描述，编译器先处理冲突，再消掉多余的转换，为整段程序选出兼容布局。</p><p>作者在搭载 Snapdragon SM8650 的设备上报告，11 个 Hexagon 算子对 QNN 2.28.0 的几何平均为 3.78 倍。两边都用 HMX 矩阵单元的 INT8 GEMM 只到 1.08 倍。Qwen3-0.6B 的单批、单步解码对照也随上下文而变，1,024 token 时反而较慢，速度为对照的 0.87 倍；8,192 token 时达到 2.77 倍。</p></div><dl class="definition"><dt>布局</dt><dd>这里指张量元素怎么分给寄存器和不同执行单元。算子之间布局不合时，需要额外搬运或重排。</dd></dl><div class="insight"><strong>洞察点</strong><p>两边已经调用同一种矩阵单元时，单个 GEMM 的提升有限。评估布局优化时，应看它能省掉多少重排，并分别测短、长上下文中的解码热点。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.13741v1" target="_blank" rel="noopener noreferrer">作者的 Hexagon 算子与单步解码实验</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2611.13741" target="_blank" rel="noopener noreferrer">作者论文和提交记录</a><a href="https://arxiv.org/html/2611.13741v1" target="_blank" rel="noopener noreferrer">全文与实验</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2611.13741v1/overview.drawio.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2611.13741v1/overview.drawio.png" alt="Arknife 用目标指令的布局约束处理一段张量程序的流程" decoding="async">
+      </a>
+      <figcaption>作者的编译流程图。目标指令给出布局要求，编译器处理局部冲突，再为整段程序求解布局。<span class="credit">Arknife 作者 · 论文原图 · <a href="https://arxiv.org/html/2611.13741v1/overview.drawio.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="jensen-panel-gtc"><div class="story-copy">
+    <header>
+      <div class="meta"><span>幕后故事 · GTC 现场</span><span class="status">官方现场报道</span><span>12 月 3 日北京时间</span></div>
+      <h2 id="jensen-panel-gtc">黄仁勋来到 GTC 圆桌，把 Agent 安全比作机器人先做仿真</h2>
+    </header><div class="body-text"><p>12 月 2 日当地时间，华盛顿 GTC 的一场 Agent 圆桌上，黄仁勋在观众欢呼中登台，先和大家打了个招呼。英伟达的现场报道记录了这一幕。与他同场的还有来自 Hugging Face、CrowdStrike 和 Palantir 等机构的嘉宾。</p><p>话题转到怎么让 Agent 可靠地工作时，他举了机器人开发的例子。机器人上真机前可以先在仿真里跑一遍。他建议给 Agent 也搭一个模拟真实工作环境的数字孪生，让它先在里面训练和测试。</p></div><div class="insight"><strong>洞察点</strong><p>可以先在模拟环境跑两种任务，一种验证 Agent 能否完成正常操作，一种验证它尝试读取敏感文件时会不会被拦下。两项一起通过，再考虑把对应权限给真实工作流。</p><div class="sources" aria-label="洞察参照"><a href="https://blogs.nvidia.com/blog/jensen-huang-agent-safety-panel-gtc-dc/" target="_blank" rel="noopener noreferrer">圆桌现场和发言</a></div></div><div class="sources" aria-label="一手来源"><a href="https://blogs.nvidia.com/blog/jensen-huang-agent-safety-panel-gtc-dc/" target="_blank" rel="noopener noreferrer">NVIDIA 现场报道</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://blogs.nvidia.com/wp-content/uploads/2026/12/DAN16090-scaled.jpg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://blogs.nvidia.com/wp-content/uploads/2026/12/DAN16090-1280x853.jpg" alt="黄仁勋出席华盛顿 GTC 的 Agent 圆桌" decoding="async">
+      </a>
+      <figcaption>华盛顿 GTC 圆桌现场。讨论围绕 Agent 如何在实际工作中接受约束和测试。<span class="credit">NVIDIA 现场原照 · <a href="https://blogs.nvidia.com/wp-content/uploads/2026/12/DAN16090-scaled.jpg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="ascend-vllm-moe-recovery">
+    <header>
+      <div class="meta"><span>推理运行时 · 服务可靠性</span><span class="status">主线已合入 · 需显式开启</span><span>12 月 3 日</span></div>
+      <h2 id="ascend-vllm-moe-recovery">vLLM 昇腾推理可在摘除故障进程后缩组恢复</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>多卡 MoE 推理会把每个 token 发给不同卡上的专家。若一张卡上的进程退出，其他卡可能都在等它。vLLM-Ascend 新增的容错路径让外部编排器可以为短时故障触发重试，确认进程死亡后则将它移出通信组，在存活卡上重新安置专家。缩组需显式开启容错，并使用 V2 执行器、EPLB 冗余专家和 MC2 的 dispatch_v2 通信路径。</p><p>作者做了两类四副本故障注入，分别验证重试和进程被杀后的缩组。DeepSeek V4 Flash W8A8 从 16 个进程缩至 15 个后，作者报告 GSM8K 正确率为 88.55%，原组为 88.40%。故障发生时，在途请求会中止。这组对照衡量恢复后的表现，未计量恢复耗时。</p></div></div><dl class="definition"><dt>冗余专家</dt><dd>MoE 把计算拆成若干组参数，称为专家。提前把部分专家部署为多份，进程退出后才有条件在其他卡上继续调用它们。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这个实验说明缩组后模型仍能回答问题。服务的实际损失还要从故障发生那刻算起，记录多久恢复接单、丢了多少在途请求，再与整组重启比较。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/vllm-project/vllm-ascend/pull/16145" target="_blank" rel="noopener noreferrer">故障注入与缩组后的验证</a></div></div><p class="follow"><mark>下次看</mark><span>看后续是否报告故障到恢复接单的时间，以及连续退出多个进程时的行为。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/vllm-project/vllm-ascend/pull/16145" target="_blank" rel="noopener noreferrer">合入、依赖与作者测试</a></div></div></div></article>
+<article class="story spread" aria-labelledby="ultrasim-gpu-network"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 训练集群网络</span><span class="status">预印本</span><span>12 月 1 日北京时间首发</span></div>
+      <h2 id="ultrasim-gpu-network">UltraSim 用一张 H20 模拟 2,048 卡的一次训练步</h2>
+    </header><div class="body-text"><p>UltraSim 先从框架拿到训练中要做哪些计算、发哪些通信以及它们的依赖。计算时间由成本模型提供，GPU 模拟器逐包推进网络事件，计算数据包何时到达、哪里出现拥堵。</p><p>同一任务和网络模型下，一张 H20 模拟 2,048 卡上的 DeepSeek V4-Pro 一步训练，模拟器内核运行 182.5 分钟。SimAI 用 32 个 CPU 线程，两天内未跑完。两边都排除了初始化耗时。论文另用真实的 8 GPU 同步强化学习训练步验证，模拟步时误差为 4.7%。</p></div><dl class="definition"><dt>包级模拟</dt><dd>逐个计算数据包通过每一跳链路时的传输与等待，能观察拥堵怎样影响训练通信。</dd></dl><div class="insight"><strong>洞察点</strong><p>用模拟器可以先缩小并行方案的选择范围。真实对照目前来自另一个 8 卡工作负载，大集群上还需要核对候选方案在通信拥堵和专家负载不均时的排序。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.00096v1#S6" target="_blank" rel="noopener noreferrer">模拟器评估与配置探索</a></div></div><p class="follow"><mark>下次看</mark><span>看作者是否开放可复用的跟踪工具，并公布更多真实集群下的通信和训练步对照。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/abs/2612.00096" target="_blank" rel="noopener noreferrer">论文首发记录</a><a href="https://arxiv.org/html/2612.00096v1" target="_blank" rel="noopener noreferrer">方法、时间对照和验证</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.00096v1/teaser.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.00096v1/teaser.svg" alt="UltraSim 从训练轨迹到 GPU 网络仿真的流程图" decoding="async">
+      </a>
+      <figcaption>UltraSim 读入训练轨迹，在 GPU 上按轮推进网络事件，并行处理活跃的通信流。<span class="credit">UltraSim 论文 · 图 1 · <a href="https://arxiv.org/html/2612.00096v1/teaser.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="molmoweb2-browser"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界资讯 · 开源网页 Agent</span><span class="status">模型和训练资料公开</span><span>12 月 2 日发布</span></div>
+      <h2 id="molmoweb2-browser">Ai2 公开 MolmoWeb 2，让网页任务完成一批就先送去评分</h2>
+    </header><div class="body-text"><p>Ai2 公布 4B 到 27B 的 MolmoWeb 2，公开模型权重、数据、训练代码和评测工具。模型通过浏览器截图来决定点击、输入或翻页，先学习已有操作，再进实时浏览器环境练习。</p><p>网页任务有快有慢。作者的异步训练把已经完成的网页操作送去评分，此时其他页面继续执行，作者报告每步训练速度约为同步方案的 3 倍。27B 模型在 Online-Mind2Web 上的成功率，按作者的模型评审口径，从监督微调结束时的 64.8%，升至强化学习后的 75.3%。</p></div><dl class="definition"><dt>操作轨迹</dt><dd>一次网页任务里按顺序发生的操作，例如打开网页、点筛选项、翻页和提交答案。</dd></dl><div class="insight"><strong>洞察点</strong><p>让慢页面继续跑，可以少等一批最慢的任务。评估这类系统时，应同时看每小时完成并获评分的轨迹数，以及最终的网页任务成功率。</p><div class="sources" aria-label="洞察参照"><a href="https://huggingface.co/blog/allenai/molmoweb2" target="_blank" rel="noopener noreferrer">Ai2 的异步训练与网页实测</a></div></div><div class="sources" aria-label="一手来源"><a href="https://allenai.org/blog/molmoweb2" target="_blank" rel="noopener noreferrer">Ai2 发布及开放资料</a><a href="https://huggingface.co/blog/allenai/molmoweb2" target="_blank" rel="noopener noreferrer">作者训练和评测说明</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://www.datocms-assets.com/64837/1796199096-molmoweb2-online-mind2web-pareto-fixed-v2.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://www.datocms-assets.com/64837/1796199096-molmoweb2-online-mind2web-pareto-fixed-v2.png" alt="MolmoWeb 2 与其他系统在真实网页任务上的作者对照图" decoding="async">
+      </a>
+      <figcaption>Ai2 发布文的 Online-Mind2Web 图，横轴是模型大小，纵轴是任务成功率。各系统的公开分数有各自的评测设置。<span class="credit">Ai2 作者发布原图 · <a href="https://www.datocms-assets.com/64837/1796199096-molmoweb2-online-mind2web-pareto-fixed-v2.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="maxtext-moe-weight-load">
+    <header>
+      <div class="meta"><span>训练框架 · 权重加载</span><span class="status">主线已合入</span><span>12 月 3 日</span></div>
+      <h2 id="maxtext-moe-weight-load">MaxText 分段装入专家权重，8 张 TPU 能加载 GPT-OSS-120B</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>大模型的专家权重常分开存储，加载时需要合并成框架要的结构。MaxText 修改了读取按层组合存储的 MoE 权重的过程，每次只堆叠当前需要的参数，分组拼接后尽早释放中间数据，减小加载峰值。</p><p>提交者用真实 GPT-OSS-120B 的 BF16 权重在 8 张 TPU7x 测试。旧路径内存不足退出，新路径三次加载的中位数为 537.8 秒，每设备峰值 54.6 GB。这里测的是把权重装进设备的阶段。</p></div></div><dl class="definition"><dt>专家权重</dt><dd>混合专家模型里，每个专家有一份参数。加载长时间同时保留多份转换中的数据，容易推高峰值。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>加载前后的最终权重都要放得下，但完成加载还取决于转换过程的临时内存。遇到接近设备上限的模型，先分别测加载用时和加载峰值，再测进入运行后的占用。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6353" target="_blank" rel="noopener noreferrer">真实权重加载结果</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6353" target="_blank" rel="noopener noreferrer">MaxText 合入代码及测试配置</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
