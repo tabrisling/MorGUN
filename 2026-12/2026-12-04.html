@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-04</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-04">2026 年 12 月 4 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="intelpisa">
+    <header>
+      <div class="meta"><span>工具链 · GPU 后端</span><span class="status">LLVM 主线已合入</span><span>12 月 4 日</span></div>
+      <h2 id="intelpisa">Intel GPU 的虚拟指令集 PISA 开始进入 LLVM IR</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>LLVM 主线增加了 Intel PISA 专用的内建操作、内存地址空间和 pisa_kernel 入口约定。这样编译器就能在 LLVM IR 里表达 GPU kernel 如何进入、操作哪些内存。合入的测试覆盖 IR 读写和校验。</p><p>PISA 上游计划共七部分，这次是第二部分。路线是由 LLVM 生成 PISA，再由单独的 finalizer 把它翻译成具体 GPU 的原生指令。负责寄存器、指令定义和汇编层的第三部分仍在评审。</p></div></div><dl class="definition"><dt>虚拟指令集</dt><dd>先给编译器一个固定的输出目标，再根据具体硬件生成实际执行的指令。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>先确定内建操作和地址空间的含义，上游就能为后续代码生成建立测试。第三部分加入指令定义后，可以检查这些 IR 约定是否被准确翻译为 PISA。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/llvm/llvm-project/pull/214096" target="_blank" rel="noopener noreferrer">LLVM 合入和测试</a></div></div><p class="follow"><mark>下次看</mark><span>看第三部分何时合入，以及首个可复现的 LLVM IR 到 PISA 再到 GPU 真机的用例。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/pull/214096" target="_blank" rel="noopener noreferrer">LLVM 合入和测试</a><a href="https://discourse.llvm.org/t/rfc-upstreaming-the-pisa-backend-to-llvm/91474" target="_blank" rel="noopener noreferrer">后端上游计划</a><a href="https://github.com/llvm/llvm-project/pull/214107" target="_blank" rel="noopener noreferrer">第三部分评审</a></div></div></div></article>
+<article class="story" aria-labelledby="litecoreai">
+    <header>
+      <div class="meta"><span>端侧推理 · 运行时</span><span class="status">主线已合入 · 构建时启用</span><span>12 月 3 日</span></div>
+      <h2 id="litecoreai">Google 给 LiteRT-LM 接入 Apple Core AI 的运行时配置</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>应用选择 NPU 执行器时，符合构建条件的 macOS 或 iOS 版本会把 Core AI 配置交给底层 LiteRT。涉及语言模型主执行器、图像和音频编码器以及嵌入处理。未指定计算单元时默认请求使用 Neural Engine，也可以覆盖该选择或指定编译模型缓存目录。</p><p>该 PR 提供代码和配置单测。公开记录没有整个模型跑在真机上的时延，也没有逐算子列出哪些落在 Neural Engine。</p></div></div><dl class="definition"><dt>Neural Engine</dt><dd>Apple 芯片上的神经网络计算单元。运行时选择 NPU 路径后，底层仍需决定如何执行具体计算。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同一配置可以传给语言、图像和音频执行器。验证端侧收益时，值得分别量这些阶段落在哪个计算单元，并同时测量有缓存与无缓存时的首 token 延迟。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/google-ai-edge/LiteRT-LM/pull/4909" target="_blank" rel="noopener noreferrer">实现和配置单测</a></div></div><p class="follow"><mark>下次看</mark><span>看首份公开的整模真机结果是否给出实际分配到 Neural Engine 的阶段，以及加载缓存前后的首 token 延迟。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/google-ai-edge/LiteRT-LM/pull/4909" target="_blank" rel="noopener noreferrer">实现和配置单测</a></div></div></div></article>
+<article class="story" aria-labelledby="cloudflare-pq-2027">
+    <header>
+      <div class="meta"><span>产业 · 网络基础设施</span><span class="status">迁移计划已公布</span><span>12 月 3 日 · 官方日期</span></div>
+      <h2 id="cloudflare-pq-2027">Cloudflare 将全面迁移到后量子密码的目标提前到 2027 年</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Cloudflare 12 月 3 日把产品与内部基础设施全面采用后量子密码的目标从 2029 年提到 2027 年。前一天，Cloudflare 与 OpenAI、Anthropic、Apple 等公司联署，呼吁加快采用 NIST 后量子标准。</p><p>Cloudflare 报告，到其网络的人工访问连接约有 73% 使用后量子加密。身份验证仍使用传统证书。按新计划，公司希望在 2027 年第一季度准备好签发后量子证书，第二季度让内部和客户接口支持后量子 TLS、SSH 和相关认证。</p></div></div><dl class="definition"><dt>后量子密码</dt><dd>在常见设备上执行、设计用于抵抗量子计算攻击的密码算法。连线内容加密与网站身份验证可分开迁移。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这项迁移的进度要看两件事。一项是连接内容已经怎样加密，另一项是证书签发和客户端验证何时跟上。73% 只衡量第一项，新的季度时间表给了第二项可核验的节点。</p><div class="sources" aria-label="洞察参照"><a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener noreferrer">Cloudflare 迁移节点</a></div></div><div class="sources" aria-label="一手来源"><a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener noreferrer">Cloudflare 的新时间表</a><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography" target="_blank" rel="noopener noreferrer">科技公司联合声明</a><a href="https://blog.cloudflare.com/pq-is-still-safe/" target="_blank" rel="noopener noreferrer">Cloudflare 确认旧目标与改期</a></div></div></div></article>
+<article class="story" aria-labelledby="tilehost">
+    <header>
+      <div class="meta"><span>AI 编译器 · Python 调用</span><span class="status">主线已合入 · 作者测量</span><span>12 月 3 日</span></div>
+      <h2 id="tilehost">TileLang 让短算子缓存命中后更快提交</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Python 重复调用一个已编译的 TileLang 算子时，旧路径每次还会通过底层接口读取张量的静态形状和类型，并建两套参数字典。新路径在建模板时缓存静态信息，调用时按函数签名的顺序填参数。动态尺寸和步长继续在每次调用时读取。</p><p>作者在 GB200 的 Grace CPU 上，使用 Python 3.12、PyTorch 2.13+cu132 做了五轮交错对照。七张量原地算子的热调用提交耗时中位数从 41.27 降到 14.55 微秒，直接调用已编译内核的对照从 12.72 到 12.83 微秒。设备验证走 CUDA。</p></div></div><dl class="definition"><dt>热调用</dt><dd>编译已经做过，本次调用可以直接从缓存取出内核。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>直接调用已编译内核的对照基本不变，支持这次省在 Python 提交。连续发很多短算子时，这笔时间每次都要付，单看 GPU 内核的计时容易看不到它。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/tile-ai/tilelang/pull/4636" target="_blank" rel="noopener noreferrer">合入、性能原表和回归用例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang/pull/4636" target="_blank" rel="noopener noreferrer">合入、性能原表和回归用例</a></div></div></div></article>
+<article class="story spread" aria-labelledby="kvseal"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 长上下文推理</span><span class="status">预印本 · 作者实测</span><span>11 月 30 日首发</span></div>
+      <h2 id="kvseal">KVSeal 把写满的缓存页无损压缩，读到哪页解到哪页</h2>
+    </header><div class="body-text"><p>上海交大的 KVSeal 把仍在写的缓存页保留为普通 BF16。页写满后才尝试压缩，通过条件的页以压缩格式留在 GPU，并和普通页一起参与注意力计算。读取压缩页时，内核在片上还原原始数值，减少从显存读取的数据。</p><p>作者将方案接进 vLLM。在相同的每卡 KV 预算、4 级流水线并行、同时处理 4 个各有 96K token 的请求时，按中位每 token 延迟折算，四个模型的解码速度为原生 vLLM 的 1.13–1.19 倍。测试用四张 RTX 4090 或四张 L40S。Llama 3.1 8B 的单请求缓存容量约从 108K 增至 137K。</p><p>在长提示的部分执行路径上，预填充仍需要临时展开压缩页。</p></div><dl class="definition"><dt>KV 缓存</dt><dd>记下已经读过的 token 对应的注意力数据。生成每个新 token 时都要读取这些数据。</dd></dl><div class="insight"><strong>洞察点</strong><p>上下文更长时，每步读取的历史数据更多，压缩省下的显存带宽更容易抵消恢复数据的开销。论文也列出部分 prefill 需要临时展开的路径，端到端收益要分别量首次处理和后续解码。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.40469v1#S5.SS2" target="_blank" rel="noopener noreferrer">原论文与端到端表</a></div></div><p class="follow"><mark>下次看</mark><span>看是否有不同模型结构的内核支持，以及前缀共享和长上下文一起开启时的独立对照。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2611.40469v1#S5.SS2" target="_blank" rel="noopener noreferrer">原论文与端到端表</a><a href="https://arxiv.org/abs/2611.40469" target="_blank" rel="noopener noreferrer">投稿记录</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2611.40469v1/kv_lifecycle_residency_attention.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2611.40469v1/kv_lifecycle_residency_attention.png" alt="KVSeal 论文的缓存生命周期和注意力内核图" decoding="async">
+      </a>
+      <figcaption>满页通过条件检查后可用压缩形态保存。原始页走 FlashAttention，压缩页在读取时恢复，两路的局部注意力结果再合并。<span class="credit">KVSeal 论文 · 作者原图 · <a href="https://arxiv.org/html/2611.40469v1/kv_lifecycle_residency_attention.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="bare-asm"><div class="story-copy">
+    <header>
+      <div class="meta"><span>工程趣闻 · 本地推理</span><span class="status">作者实验 · 开源</span><span>11 月 25 日首发</span></div>
+      <h2 id="bare-asm">有人写了一个约 24 KB 的启动程序，开机直接问 Qwen3</h2>
+    </header><div class="body-text"><p>开发者 Alexey Fateev 在 11 月 25 日展示了一个 x86-64 汇编实验。虚拟机启动后直接进入 Qwen3-0.6B 问答界面，屏幕还能显示启动时间和每秒生成 token。这个项目在 12 月初重新引起讨论。</p><p>首发的启动程序为 24,252 字节。它从启动模块读取单独打包的约 614 MiB 量化权重并运行固定模型。作者的公开截图来自 QEMU/KVM 的 16 vCPU 环境。</p></div><dl class="definition"><dt>裸机程序</dt><dd>由引导器直接启动，自己管理内存和设备。在这次演示里，它直接在虚拟机提供的硬件上运行。</dd></dl><div class="insight"><strong>洞察点</strong><p>固定模型的启动代码可以做得很小。要判断一台机器能否运行这个实验，还得加上约 614 MiB 权重，以及执行时另用的工作区。</p><div class="sources" aria-label="洞察参照"><a href="https://raw.githubusercontent.com/alesha-pro/llm.asm/48feccb/02-baremetal-os/README.md" target="_blank" rel="noopener noreferrer">作者首发版本说明</a></div></div><div class="sources" aria-label="一手来源"><a href="https://raw.githubusercontent.com/alesha-pro/llm.asm/48feccb/02-baremetal-os/README.md" target="_blank" rel="noopener noreferrer">作者首发版本说明</a><a href="https://github.com/alesha-pro/llm.asm" target="_blank" rel="noopener noreferrer">作者仓库</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://raw.githubusercontent.com/alesha-pro/llm.asm/48feccb/assets/baremetal-vga.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://raw.githubusercontent.com/alesha-pro/llm.asm/48feccb/assets/baremetal-vga.png" alt="作者的 QEMU/KVM VGA 控制台截图" decoding="async">
+      </a>
+      <figcaption>作者在 16 vCPU 的 QEMU/KVM 里启动程序。VGA 控制台显示启动信息和 Qwen3-0.6B 的本地问答。<span class="credit">Alexey Fateev · 项目原图 · <a href="https://raw.githubusercontent.com/alesha-pro/llm.asm/48feccb/assets/baremetal-vga.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="ironwood-moe"><div class="story-copy">
+    <header>
+      <div class="meta"><span>训练系统 · 计算通信重叠</span><span class="status">工程报告 · 作者实测</span><span>12 月 2 日 · 官方日期</span></div>
+      <h2 id="ironwood-moe">Google 把 MoE 批次拆成两半，让计算和通信交错执行</h2>
+    </header><div class="body-text"><p>Google 公布 DeepSeek-V3 671B 在 8,192 张 Ironwood TPU 上的第二份训练基准。扩大芯片数后，每张芯片每步要处理的序列更少，原有流水线里计算单元会等专家间的 token 搬运。新方案把工作拆成两份独立的微批次，一份在通信时跑另一份的计算，同时提前取下一层的权重。</p><p>团队用自定义 XLA 调度变换安排通信的起点和消费点，让 token 与权重走不同链路。作者在同一 ICI 域报告，2,048、4,096、8,192 芯片分别达到 4,997、4,790、3,689 token/s/芯片。基准跑到预定验证指标即停止。吞吐包含调度、缓冲区和融合内核等优化。前篇给出的停止条件是验证集 log perplexity ≤ 3.6，固定批次为 16,384 条序列，每条 4,096 token。</p></div><dl class="definition"><dt>微批次</dt><dd>把一次训练步里的数据拆小。两份数据相互独立时，可以错开它们的计算和通信。</dd></dl><div class="insight"><strong>洞察点</strong><p>芯片数越多，每颗芯片可用来遮住网络等待的计算越少。交错两份工作补回了一部分重叠空间，三组每芯片吞吐仍显示，扩大规模要同时看通信调度和单芯片效率。</p><div class="sources" aria-label="洞察参照"><a href="https://developers.googleblog.com/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/" target="_blank" rel="noopener noreferrer">Google 的调度细节和原始数据</a></div></div><div class="sources" aria-label="一手来源"><a href="https://developers.googleblog.com/benchmarking-moe-training-on-ironwood-part-2-pursuing-peak-performance/" target="_blank" rel="noopener noreferrer">Google 的调度细节和原始数据</a><a href="https://developers.googleblog.com/en/benchmarking-moe-training-on-ironwood-part-1-scaling-to-8k-chips/" target="_blank" rel="noopener noreferrer">前篇训练基准</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image10_Y6WfrOD.original.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image10_Y6WfrOD.original.png" alt="Google 展示逐步交错两个训练微批次的时间线" decoding="async">
+      </a>
+      <figcaption>作者把四步手法画在同一时间轴上。最后一行用另一微批次的计算覆盖 token 搬运，同时给下一层提前取权重。示意图未按实测比例绘制。<span class="credit">Google Developers Blog · 图 8 · <a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/image10_Y6WfrOD.original.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="rustrollback">
+    <header>
+      <div class="meta"><span>工程幕后 · Rust</span><span class="status">回滚已合入</span><span>12 月 4 日</span></div>
+      <h2 id="rustrollback">Rust 前端试着并行处理语法树，跑过基准后撤了回来</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Rust 编译器最近试过并行把语法树转换成 HIR。补丁作者 aerooneqq 在回滚里记录，单线程出现退化，aarch64 Linux 开四线程也观察到部分编译耗时增加。他把改动撤回，留下用于检查语法上下文哈希一致性的测试，计划先独立处理宏展开哈希，再试并行。</p><p>官方性能机器人比较了回滚的试构建。在出现改善的 42 个主测试配置中，用户态指令数平均少 1.3%。这个数字针对变化项的指令数。四线程耗时来自作者另行记录。作者怀疑单线程退化与宏展开哈希的改动有关，准备拆出来单独验证。</p></div></div><dl class="definition"><dt>HIR</dt><dd>Rust 把宏展开后的语法树转换成高级中间表示，再在其上做类型等语义分析。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>并行准备也会进入单线程路径。把宏展开哈希与并行改动拆开后，同一组单线程和四线程基准就能分别检验两者增加了多少开销。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/rust-lang/rust/pull/166977" target="_blank" rel="noopener noreferrer">回滚说明与后续计划</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/rust-lang/rust/pull/166977" target="_blank" rel="noopener noreferrer">回滚说明与后续计划</a><a href="https://github.com/rust-lang/rust/pull/166977#issuecomment-7375404284" target="_blank" rel="noopener noreferrer">官方试构建对照</a></div></div></div></article>
+<article class="story" aria-labelledby="salesforce-openai">
+    <header>
+      <div class="meta"><span>产业 · 企业 Agent</span><span class="status">Salesforce 插件 Beta</span><span>12 月 2 日 · 官方日期</span></div>
+      <h2 id="salesforce-openai">Salesforce 插件让 ChatGPT 提出客户记录更新</h2>
+    </header><div class="brief no-definition"><div class="brief-body"><div class="body-text"><p>OpenAI 与 Salesforce 扩大合作。增强版 Salesforce 插件已在 ChatGPT 进入 Beta，在销售记录之外增加营销和报价流程。Business 和 Enterprise 管理员可选择是否开放插件和写入操作。</p><p>用户仍用自己的 Salesforce 账号连接。Salesforce 执行该账号的权限、业务规则和必要审批，用户也会在屏幕上确认要提交的记录更新。公告中的 dots 工作流受套餐和工作区设置约束。</p></div></div><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>企业能先开放查询，再按部门开放记录更新。管理员的开关和已有 Salesforce 权限共同限制每个人能改哪些业务数据。</p><div class="sources" aria-label="洞察参照"><a href="https://openai.com/index/expanding-our-salesforce-partnership/" target="_blank" rel="noopener noreferrer">合作公告、开放渠道与权限</a></div></div><div class="sources" aria-label="一手来源"><a href="https://openai.com/index/expanding-our-salesforce-partnership/" target="_blank" rel="noopener noreferrer">合作公告、开放渠道与权限</a><a href="https://www.salesforce.com/uk/news/press-releases/2026/12/02/chatgptforce-announcement/" target="_blank" rel="noopener noreferrer">Salesforce 的流程说明</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="smart-sharding"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 自动并行</span><span class="status">预印本 · 成本模型</span><span>12 月 2 日首发 · 北京时间</span></div>
+      <h2 id="smart-sharding">SMART-Sharding 让每个张量分别选择怎么切</h2>
+    </header><div class="body-text"><p>常见并行方案先给集群的每个方向分工，例如沿一个方向切批次，沿另一个方向切模型。SMART-Sharding 允许注意力的激活按批次切，而它的权重沿同一方向按注意力头切。为控制搜索开销，作者先为局部计算建立可复用的成本表，再用动态规划选出满足显存约束的整层方案。</p><p>在 128 个 EPYC CPU 核上，三轴成本表一次构建用 206 秒，代表模型的 19 种三轴拓扑逐点搜索用时中位数为 92 秒。在 32,768 张类 Ironwood 芯片的成本模型里，针对五个合成 MoE 模型，两种方法均可选最快的可行拓扑，SMART-Sharding 的单层前向预测速度为常规方案的 1.22–1.78 倍。模型计入梯度和优化器占用的内存，尚未纳入反向计算及梯度规约的耗时。</p></div><dl class="definition"><dt>分片</dt><dd>把一个张量沿指定维度分给多个设备，决定每台设备存哪些数据和要互相传什么。</dd></dl><div class="insight"><strong>洞察点</strong><p>单张量独立选择可以避免某个大权重被迫复制到每台设备，让原本放不下的拓扑进入候选。实际训练时还要核对预测中的通信耗时和显存峰值。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.02689v1#S4" target="_blank" rel="noopener noreferrer">论文成本模型与评估</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.02689v1#S4" target="_blank" rel="noopener noreferrer">论文成本模型与评估</a><a href="https://arxiv.org/abs/2612.02689" target="_blank" rel="noopener noreferrer">投稿记录</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.02689v1/model_scale_b.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.02689v1/model_scale_b.png" alt="SMART-Sharding 五个模型在不同拓扑的预测比较图" decoding="async">
+      </a>
+      <figcaption>图 4 的拓扑对照。圆点标出只有 SMART-Sharding 找到可行分片的配置，数值来自作者成本模型。<span class="credit">SMART-Sharding 论文 · 图 4(b) · <a href="https://arxiv.org/html/2612.02689v1/model_scale_b.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article></section>
+  </main>
+</body>
+</html>
