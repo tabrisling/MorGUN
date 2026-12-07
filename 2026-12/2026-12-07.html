@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-07</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-07">2026 年 12 月 7 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="amd-small-moe">
+    <header>
+      <div class="meta"><span>AI 编译器 · AMD GPU</span><span class="status">Triton 主线已合入 · 作者实测</span><span>12 月 7 日</span></div>
+      <h2 id="amd-small-moe">Triton 给 AMD 上的小批 MoE 矩阵乘换了一种分工</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>推理时，每个 token 只会交给少数专家。并发低时，有些专家拿到的矩阵太小，GPU 难以分到足够多的并行工作。这次 Triton Kernels 库在 AMD CDNA3 的 gfx942 路径中，为 BF16 激活、MXFP4 权重的稀疏矩阵乘调整专家矩阵乘的分块规则。估计每份切片不超过 16 行时，使用 16×64×256 的 M/N/K 分块，每块 4 个 warp。</p><p>提交者用两张 MI325X、张量并行度 2，在 SGLang 上运行 MiniMax-M3.1-Flash MXFP4，启用投机解码。输入与输出长度配置为 8,192 和 1,024 token 时，作者报告并发 1、4、16、64 的端到端输出吞吐分别提升 35%、25%、18%、5%。单独的内核回放还有三个形状约为原速度的 0.95–0.99 倍。</p></div></div><dl class="definition"><dt>MXFP4</dt><dd>一种带分块共享缩放的 4 位浮点权重格式。这里 GPU 还要把低位权重与 BF16 激活配合计算。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这组 SGLang 测试里，并发越高，相对收益越小。用真实流量复测时按专家实际收到的 token 行数分组，可以找出小块策略在哪些批次有效，并定位回放中略慢的形状。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/triton-lang/triton/pull/13066" target="_blank" rel="noopener noreferrer">合入与作者 A/B 测量</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/triton-lang/triton/pull/13066" target="_blank" rel="noopener noreferrer">合入与作者 A/B 测量</a></div></div></div></article>
+<article class="story" aria-labelledby="pisa-mc-gisel">
+    <header>
+      <div class="meta"><span>工具链 · GPU 后端</span><span class="status">LLVM 主线已合入 · 后端分阶段上游</span><span>12 月 5–7 日</span></div>
+      <h2 id="pisa-mc-gisel">Intel PISA 进入 LLVM 的机器指令表示和合法化阶段</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>上期跟进的第 3 份补丁已进 LLVM 主线。它定义 PISA 的寄存器、指令格式，以及把机器表示打印为汇编的 MC 层。第 4 份先合入后因构建问题回退，修好头文件依赖后于 12 月 7 日重新合入。</p><p>第 4 份把函数调用降低、操作合法化与组合器接进 GlobalISel 流水线。现有流水线到寄存器组选择，提交附有机器 IR 合法化和组合用例。将这些表示正式选成 PISA 指令的部分属于后续阶段。</p></div></div><dl class="definition"><dt>GlobalISel</dt><dd>LLVM 的一套指令选择流水线。它先把通用中间表示转换成目标能理解的形状，再选择目标指令。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>现在可以用机器 IR 用例核对合法化后的操作是否符合 PISA 约束。等指令选择接上，就能用同一个小例子检查这些操作最终变成哪条 PISA 指令。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/llvm/llvm-project/pull/214107" target="_blank" rel="noopener noreferrer">第 3 部分 MC 与寄存器定义</a></div></div><p class="follow"><mark>下次看</mark><span>看指令选择部分何时合入，以及公开用例能否从 LLVM IR 输出 PISA 汇编。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/pull/214107" target="_blank" rel="noopener noreferrer">第 3 部分 MC 与寄存器定义</a><a href="https://github.com/llvm/llvm-project/pull/249488" target="_blank" rel="noopener noreferrer">第 4 部分重新合入</a><a href="https://github.com/llvm/llvm-project/pull/214373" target="_blank" rel="noopener noreferrer">第 4 部分的设计与测试</a></div></div></div></article>
+<article class="story spread" aria-labelledby="qwen4-open-35b"><div class="story-copy">
+    <header>
+      <div class="meta"><span>产业 · 开放模型</span><span class="status">权重已开放 · Apache 2.0</span><span>12 月 4 日</span></div>
+      <h2 id="qwen4-open-35b">千问开放 Qwen4-35B-A3B，模型卡标明原生百万 token</h2>
+    </header><div class="body-text"><p>千问公开了 Qwen4-35B-A3B 的权重与配置，采用 Apache 2.0 许可。模型接收图像和文本，把线性注意力与稀疏注意力混用，模型卡标注原生上下文 1,048,576 token。发布方同时给出 vLLM、SGLang 等自部署入口和单独的云 API。</p><p>模型卡的语言模型主体为 350 亿参数，每个 token 激活约 30 亿，另列 200 亿 n-gram 嵌入与 20 亿多 token 预测模块。长上下文的上限是模型规格，服务端实际可开长度取决于引擎、显存与配置。</p></div><dl class="definition"><dt>n-gram 嵌入</dt><dd>根据相邻的短 token 片段查出的特征。模型卡把这张表的参数与主干分开列出。</dd></dl><div class="insight"><strong>洞察点</strong><p>每个 token 激活约 30 亿参数，部署容量还受其他模型权重、嵌入表和缓存影响。要开长上下文，可以分档测上限、峰值内存和首次回复耗时。</p><div class="sources" aria-label="洞察参照"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener noreferrer">千问发布的权重、许可与模型卡</a></div></div><div class="sources" aria-label="一手来源"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener noreferrer">千问发布的权重、许可与模型卡</a><a href="https://github.com/QwenLM/Qwen4/blob/main/README.md" target="_blank" rel="noopener noreferrer">千问团队的 12 月 4 日发布记录</a><a href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener noreferrer">团队发布文章和设计</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://qianwen-res.oss-cn-beijing.aliyuncs.com/qwen4-35ba3b/score.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://qianwen-res.oss-cn-beijing.aliyuncs.com/qwen4-35ba3b/score.png" alt="千问模型卡的 Qwen4-35B-A3B 评测对比图" decoding="async">
+      </a>
+      <figcaption>官方模型卡列出的评测任务对比。表中混合了外部榜单和发布方评测，来源按任务在模型卡里逐项标明。<span class="credit">千问团队 · 模型卡原图 · <a href="https://qianwen-res.oss-cn-beijing.aliyuncs.com/qwen4-35ba3b/score.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="sglang-one">
+    <header>
+      <div class="meta"><span>推理 · 框架发版</span><span class="status">SGLang 1.0.0 正式发布</span><span>12 月 5 日</span></div>
+      <h2 id="sglang-one">SGLang 1.0 把旧网关收拢到统一的 Rust 路由器</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>SGLang 周末发布 1.0.0。项目把旧网关统一到 Rust 实现 sgl-router 0.1.0，并提供 PyPI、Docker 和容器内置的分发途径。升级还有两处配置变化：部分已废弃参数会导致启动报错，管理路由改用独立的管理员密钥。</p><p>请求路由器负责把流量送到合适的推理实例。版本里另外还有一个实验性 Rust HTTP 服务端，需要显式开启。这两部分的配置和上线节奏各自独立。</p><p>这个版本还收录了 11 月合入的 Paged Experts 磁盘层，按需从磁盘读入专家权重。作者在 16 GB RTX 5070 Ti、62 GB 主机内存及 PCIe 5.0 NVMe 上运行 167 GB 的 DeepSeek-V4-Flash-0731 检查点。使用单请求、上下文上限 4,096 的配置，约 1.5K token 输入的首 token 延迟为 8.5 秒，后续解码约 14 token/s。</p></div></div><dl class="definition"><dt>专家分页</dt><dd>只把当前需要的专家权重搬进内存或显存，其他页留在原始存储，权重太大时也能分批使用。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>外存分页让这套单卡配置能运行 167 GB 检查点。评估交互体验时，约 8.5 秒的首 token 和约 14 token/s 的持续解码需要分别测，输入长度、并发和磁盘速度也要注明。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/sgl-project/sglang/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">1.0 版发布与迁移说明</a></div></div><p class="follow"><mark>下次看</mark><span>看分页专家能否在独立机器上复现，并比较不同存储速度和请求并发下的首 token 延迟。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/sgl-project/sglang/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">1.0 版发布与迁移说明</a><a href="https://github.com/sgl-project/sglang/pull/49195" target="_blank" rel="noopener noreferrer">分页专家实现与示例</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="amx-nanokernel"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · MLIR 与 CPU 矩阵指令</span><span class="status">预印本 · 作者 CPU 实测</span><span>12 月 3 日首发 · 北京时间</span></div>
+      <h2 id="amx-nanokernel">Triton、cuTile 和 Helion 走到同一种 MLIR 纳米内核</h2>
+    </header><div class="body-text"><p>论文用四条入口生成 Intel AMX 指令。Triton、cuTile 和 Helion 的源程序已经带分块信息，Lighthouse 从普通 PyTorch 算子出发。各路径在 MLIR 中收敛到寄存器分块的向量运算，再由 x86 后端生成 AMX 矩阵指令。</p><p>作者在支持 AMX 的单路 64 核 Xeon 8592+（BF16）上测了从 KernelBench Level 2 筛出并为各路径移植、调优的 24 个算子。Helion 路径的最高几何平均加速相对 PyTorch Eager 为 1.57 倍、相对 Inductor 为 1.54 倍。Lighthouse 对 Eager 为 0.56 倍。两条路径可共用较低层的生成步骤，上游如何做分块和管理缓冲仍会影响最后的计时。Eager 对照的主要操作也使用了 AMX。</p></div><dl class="definition"><dt>AMX</dt><dd>Intel CPU 内的矩阵计算扩展。论文把可直接落到硬件矩阵指令的小段寄存器计算称作 nano-kernel。</dd></dl><div class="insight"><strong>洞察点</strong><p>Helion 和 Lighthouse 共用寄存器分块之后的 AMX 路径，测出来的耗时仍有差距。可先对照两条路径送入共享后端前的 IR，检查分块和缓冲是否给后续留下额外工作。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.04467v1#S5" target="_blank" rel="noopener noreferrer">论文与实测配置</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.04467v1#S5" target="_blank" rel="noopener noreferrer">论文与实测配置</a><a href="https://arxiv.org/abs/2612.04467" target="_blank" rel="noopener noreferrer">投稿记录</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.04467v1/fig/triton-tile-ir-pipeline.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.04467v1/fig/triton-tile-ir-pipeline.png" alt="论文中的 Triton 和 cuTile 到 AMX 流程" decoding="async">
+      </a>
+      <figcaption>Triton 与 cuTile 提供分块计算，中间表示经过向量和寄存器分块，再生成面向 AMX 的指令。<span class="credit">论文作者 · 编译路径原图 · <a href="https://arxiv.org/html/2612.04467v1/fig/triton-tile-ir-pipeline.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="trae-kuka"><div class="story-copy">
+    <header>
+      <div class="meta"><span>社区 · 编程 Agent</span><span class="status">个人版限时体验</span><span>12 月 3 日上线 · 12 月 6 日案例</span></div>
+      <h2 id="trae-kuka">TRAE 开放 Kuka-T 试用，用户拿它串起一条短视频制作流程</h2>
+    </header><div class="body-text"><p>TRAE 从 12 月 3 日中午起在个人版提供 Kuka-T 限时试用，到 12 月 17 日中午。活动期内每日限额里的使用不扣积分，付费等级影响排队优先级，企业版没有这项试用。</p><p>12 月 6 日，用户茉卷在官方社区展示了用 TRAE 做音乐短片的过程。他先让 Agent 出三套方案，选定风格后让它拼接素材并检查成片。该帖子记录的是个人使用过程，发布页没有给出模型在同一任务上的标准对照。过程记录同时涵盖 Agent 与素材工具。</p></div><div class="insight"><strong>洞察点</strong><p>这次作者在方案和样片阶段都介入了。要比较这种短片制作的工作量，可以从提出需求一直计时到成片，同时记录人工返工次数。</p><div class="sources" aria-label="洞察参照"><a href="https://docs.trae.cn/ide_kuka-t-model-two-week-free-trial" target="_blank" rel="noopener noreferrer">官方试用范围和时限</a></div></div><div class="sources" aria-label="一手来源"><a href="https://docs.trae.cn/ide_kuka-t-model-two-week-free-trial" target="_blank" rel="noopener noreferrer">官方试用范围和时限</a><a href="https://forum.trae.cn/t/topic/609681" target="_blank" rel="noopener noreferrer">用户的过程记录</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://trae-forum-cdn.trae.com.cn/prod/original/4X/6/a/e/6aeb6e89f76cea194f37171614d9e5a1bad67a33.jpeg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://trae-forum-cdn.trae.com.cn/prod/original/4X/6/a/e/6aeb6e89f76cea194f37171614d9e5a1bad67a33.jpeg" alt="TRAE 社区作者上传的音乐短片截图" decoding="async">
+      </a>
+      <figcaption>用户在社区帖子中展示的成片一帧。作者用它记录创作过程中的实际产出。<span class="credit">TRAE 社区用户茉卷 · 原图 · <a href="https://trae-forum-cdn.trae.com.cn/prod/original/4X/6/a/e/6aeb6e89f76cea194f37171614d9e5a1bad67a33.jpeg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="maxtext-qsa">
+    <header>
+      <div class="meta"><span>训练系统 · 稀疏注意力</span><span class="status">主线已合入 · 显式启用</span><span>12 月 5 日</span></div>
+      <h2 id="maxtext-qsa">MaxText 用压缩索引跑 Qwen3.8 Flash Next 的训练注意力</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>MaxText 给 Qwen3.8 Flash Next 新增一条可选的长序列训练路径。在这套模型里，超过 2,048 token 且显式选择 qsa_attention_kernel=flash 时进入该路径。它把每个查询选中的 KV 块打包成 32 位位图，让内核在分块扫描时决定要看哪些位置，并陆续累积 softmax。反向继续使用这些索引。</p><p>作者使用 8 个 TPU7x、4 层 Qwen3.8 Flash Next、FSDP=4 和 TP=2，关闭 PLE 与 MTP，训练 25 步。PR 较早提交 f2d94500 上的对照中，4K 序列的中位步时从 4.383 秒降至 1.062 秒，8K 从 15.085 秒降至 1.636 秒。CPU 的四设备测试另覆盖前反向和文档隔离，主线默认仍选择原路径。合入版没有用这张表重新跑过对照。</p><p>另一项 8K 的单注意力模块预编译中，临时显存估算从 10.080 降至 1.462 GiB。作者也列出了另一种分片下四层配置的整体编译显存估算，前后近乎持平。这项估算还包括专家反向和稀疏索引器。</p></div></div><dl class="definition"><dt>在线 softmax</dt><dd>每处理一块就更新归一化统计，避免先把整个序列两两位置的分数矩阵写到显存再读回。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>在这组 4 层对照里，8K 序列的中位步时下降。单模块临时显存与整步峰值受不同环节影响，后者还要考虑专家反向和索引器。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6283" target="_blank" rel="noopener noreferrer">MaxText 合入与验证</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6283" target="_blank" rel="noopener noreferrer">MaxText 合入与验证</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="rsinfer"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 推理引擎热更新</span><span class="status">预印本 · 已公开代码</span><span>12 月 3 日首发 · 北京时间</span></div>
+      <h2 id="rsinfer">RSInfer 把模型权重留下，只换需要重测的推理组件</h2>
+    </header><div class="body-text"><p>调试推理引擎时，改一次调度器或内核往往要重启进程、重新载入模型。香港科大和阿里的团队把权重、内存池等长期状态与可替换的代码分开。更新前检查依赖，必要时重建 GPU 执行图，多卡在同一边界确认切换，之后还能回到带版本号的旧状态。</p><p>在单张 SM100 运行 Qwen3.8 27B 的空闲窗口测试中，代码与配置修改从提交到就绪为 1.00–2.22 秒。单卡磁盘权重更新为 26.6 秒。另一次四张 SM100 跑 DeepSeek V4.1 的实验中，需要重新捕获全部执行图的更新中位数为 5.18 秒。</p></div><dl class="definition"><dt>GPU 执行图</dt><dd>预先记录一串 GPU 操作，之后可以重复提交。内核或内存引用变了，相关记录可能要重新生成。</dd></dl><div class="insight"><strong>洞察点</strong><p>让权重常驻后，代码或配置更新在单卡测试里约 1 至 2 秒，从盘更新权重则用了约 27 秒。部署时可以按实际要更换的组件分开核对等待时间。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.05815v1#S6.SS3" target="_blank" rel="noopener noreferrer">论文热更新与实测</a></div></div><p class="follow"><mark>下次看</mark><span>看独立复现是否覆盖持续请求、跨版本回滚，以及不同类型热更新的就绪时间。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.05815v1#S6.SS3" target="_blank" rel="noopener noreferrer">论文热更新与实测</a><a href="https://arxiv.org/abs/2612.05815" target="_blank" rel="noopener noreferrer">投稿记录</a><a href="https://github.com/open-agent-infra/RSInfer" target="_blank" rel="noopener noreferrer">研究代码</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.05815v1/fig_bg_restart_cost.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.05815v1/fig_bg_restart_cost.png" alt="RSInfer 论文对照重启成本的图" decoding="async">
+      </a>
+      <figcaption>作者以开启默认 CUDA Graph 的 SGLang 0.5.23 做对照，左图拆解一次完整重启的耗时，右图估算 95 次逐次重启的累计成本。<span class="credit">RSInfer 论文 · 图 2 · <a href="https://arxiv.org/html/2612.05815v1/fig_bg_restart_cost.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="ditchley-ai">
+    <header>
+      <div class="meta"><span>产业 · AI 治理</span><span class="status">原则文件已发布</span><span>12 月 4 日 · 英国当地</span></div>
+      <h2 id="ditchley-ai">Ditchley 基金会在白金汉宫发布 AI 开发原则</h2>
+    </header><div class="brief no-definition"><div class="brief-body"><div class="body-text"><p>英国国王查尔斯三世于 12 月 4 日在白金汉宫召集参与者。Ditchley 基金会当天发布《Dumfries House 人工智能原则》。这项讨论起于 9 月苏格兰的一次会议，Google DeepMind、NVIDIA、OpenAI、Anthropic、Microsoft、Amazon 等机构有人参与。</p><p>原则倡导开发和部署保留人类问责，并谨慎处理前沿能力。英国皇家工程院院长 John Lazar 在发布中举了更具体的做法，明确设计到退役各环节由谁负责，并持续测试和监测。基金会把文件定位为自愿遵循的指导原则。</p></div></div><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>发布时 John Lazar 将人类问责具体化为各阶段有人负责、持续测试以及出错时能介入。接下来可看参与方公布的发布流程是否写清验收责任人和介入条件。</p><div class="sources" aria-label="洞察参照"><a href="https://www.ditchley.com/news/ditchley-launches-the-dumfries-house-principles-on-ai" target="_blank" rel="noopener noreferrer">基金会发布和工程院发言</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.ditchley.com/news/ditchley-launches-the-dumfries-house-principles-on-ai" target="_blank" rel="noopener noreferrer">会议和原则发布</a></div></div></div></article>
+<article class="story" aria-labelledby="llamacpp-v85">
+    <header>
+      <div class="meta"><span>端侧推理 · Qualcomm Hexagon</span><span class="status">llama.cpp 主线已合入 · 作者实测</span><span>12 月 6 日</span></div>
+      <h2 id="llamacpp-v85">llama.cpp 在 Hexagon v85 上用 HMX 分块，4K 提示预填充提速</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>llama.cpp 周末继续优化 Qualcomm Hexagon v85 后端。模型的 Gated DeltaNet 预填充改用HMX 矩阵运算单元的分块路径，跨微批的漏融合得到修复。相邻的矩阵乘若读同一输入，权重即使采用不同量化格式，也可以在满足条件时参与融合。</p><p>作者报告，Qwen3.5-4B-Q4_0 在 v85 上处理 4K token 提示的速度由约 4,324 提至 5,161.7 token/s，该比较覆盖新增分块等同一补丁内的多处优化，后续扩展权重融合的 PR 单独合入。该设备上的 Gated DeltaNet 后端测试 98 项通过，作者核对了同一 4B 贪心生成输出。v73 的另一组测试采用不同模型。</p></div></div><dl class="definition"><dt>预填充</dt><dd>推理先读完整个提示、建立模型状态，然后才逐 token 生成。这里的吞吐衡量读入提示这一段。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>现有数字衡量 4K 提示下整组改动的效果。要判断分块在哪些输入长度上有效，可以固定模型、量化和其他融合改动，单独切换这条 HMX 路径。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/ggml-org/llama.cpp/pull/33831" target="_blank" rel="noopener noreferrer">Hexagon 分块与作者测试</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/ggml-org/llama.cpp/pull/33831" target="_blank" rel="noopener noreferrer">Hexagon 分块与作者测试</a><a href="https://github.com/ggml-org/llama.cpp/pull/33861" target="_blank" rel="noopener noreferrer">相邻矩阵乘融合范围</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
