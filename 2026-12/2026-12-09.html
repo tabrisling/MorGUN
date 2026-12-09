@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-09</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body); overflow-wrap: anywhere;
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-09">2026 年 12 月 9 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="triton-ascend-object">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾</span><span class="status">Triton-Ascend 提案 · 作者部分真机验证</span><span>12 月 9 日</span></div>
+      <h2 id="triton-ascend-object">Triton-Ascend 提议把 A5 算子先编成 .o，再链接进 MegaKernel</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>MegaKernel 的设备侧调度器需要调用多个算子。Triton-Ascend 提议给 A5 增加显式的 emit=&quot;obj&quot; 出口，把算子编为可重定位 ELF。调用方带着函数声明和 .o 就能单独编译调度器，再在生成设备程序时链接该对象。混合算子可从同一对象导出 Cube 和 Vector 两个入口，调用方传入全局内存地址和网格坐标，也负责调用边界同步。提案依赖 NPUIR 的设备重定位支持。</p><p>作者在昇腾 950DT 9582 上用六种长度验证向量加法，链接产物与 PyTorch 结果一致。Cube 与混合算子的验证覆盖离线编译和链接。12 月 8 日，TileLang 也修复了普通 AscendC 路径上的链接步骤，含 T.print 的独立内核由 ld.lld 生成可加载的 ELF。</p></div></div><dl class="definition"><dt>可重定位 ELF</dt><dd>包含机器码以及待填符号地址的对象文件。链接器会在组合对象时为这些引用确定地址。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>可重定位对象让算子和调度器可以分别构建。混合算子同时导出 Cube 和 Vector 后，真机联调要核对两套入口的符号解析、网格坐标和同步责任。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/triton-lang/triton-ascend/pull/3767" target="_blank" rel="noopener noreferrer">Triton-Ascend 提案及验证</a></div></div><p class="follow"><mark>下次看</mark><span>看 Cube 和 Vector 混合算子何时通过独立编译的调度器完成真机测试。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/triton-lang/triton-ascend/pull/3767" target="_blank" rel="noopener noreferrer">Triton-Ascend 提案及验证</a><a href="https://github.com/tile-ai/tilelang/pull/4640" target="_blank" rel="noopener noreferrer">TileLang 链接修复</a></div></div></div></article>
+<article class="story" aria-labelledby="pisa-llc">
+    <header>
+      <div class="meta"><span>传统工具链 · LLVM 追踪</span><span class="status">LLVM 主线 · 实验性目标</span><span>12 月 7 日 · 上期进度补充</span></div>
+      <h2 id="pisa-llc">Intel PISA 的 LLVM 后端打通 IR 到虚拟汇编</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>接续上期写到的 GlobalISel 合法化，PISA 系列的第 5–7 份于北京时间 12 月 7 日 06:56、07:51、08:57 陆续合入，分别接上指令选择器、完整的目标流水线和汇编打印器。PISA 目前是实验目标，需显式用 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=PISA 构建 LLVM。</p><p>上游测试用 llc -mtriple=pisa 编译一条 addrspace(4) 私有地址空间的 i8 load。O0 和默认优化两种配置都检查输出包含 ld.private.8b 和 return。测试覆盖 LLVM IR 到 PISA 虚拟汇编。</p></div></div><dl class="definition"><dt>PISA</dt><dd>面向 Intel GPU 的虚拟指令集。LLVM 此处输出的是 PISA 汇编文本，下游还需把它转换成具体设备的指令与二进制。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同一条私有地址空间的读取从 LLVM IR 一直检查到 ld.private.8b，地址空间处理、指令选择和汇编输出于是有了同一份回归用例。下游翻译工具也可用这条指令做输入样本。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/llvm/llvm-project/blob/38aaadb8ecb544c32e9f3b7a831292c096895403/llvm/test/CodeGen/PISA/load.ll#L1-L13" target="_blank" rel="noopener noreferrer">LLVM IR 与预期汇编的固定版本测试</a></div></div><p class="follow"><mark>下次看</mark><span>看是否公开把同一份 PISA 汇编翻译为目标设备二进制，并验证真机执行的联跑用例。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/blob/38aaadb8ecb544c32e9f3b7a831292c096895403/llvm/test/CodeGen/PISA/load.ll#L1-L13" target="_blank" rel="noopener noreferrer">LLVM IR 与预期汇编的固定版本测试</a><a href="https://github.com/llvm/llvm-project/pull/214378" target="_blank" rel="noopener noreferrer">第 5 份 · 指令选择器</a><a href="https://github.com/llvm/llvm-project/pull/214559" target="_blank" rel="noopener noreferrer">第 6 份 · 目标流水线</a><a href="https://github.com/llvm/llvm-project/pull/214647" target="_blank" rel="noopener noreferrer">第 7 份 · AsmPrinter</a><a href="https://github.com/llvm/llvm-project/blob/38aaadb8ecb544c32e9f3b7a831292c096895403/llvm/CMakeLists.txt#L568-L589" target="_blank" rel="noopener noreferrer">LLVM CMake 的实验性目标列表</a></div></div></div></article>
+<article class="story" aria-labelledby="quickbooks-claude">
+    <header>
+      <div class="meta"><span>业界 · Agent 产品</span><span class="status">美国英语版已上线</span><span>12 月 8 日 · 公告日期</span></div>
+      <h2 id="quickbooks-claude">QuickBooks 接进 Claude，会计师可以审核对账建议再记账</h2>
+    </header><div class="brief no-definition"><div class="brief-body"><div class="body-text"><p>Intuit 与 Anthropic 在美国上线新版 QuickBooks 插件，将已有的报表、发票和薪资查询扩展到对账和记账。用户可以先核对交易匹配和分类建议，再批准写入，QuickBooks 保留可追溯记录。Claude 的工具权限可以配置为部分操作免询问，可用功能随 QuickBooks 套餐变化。</p><p>会计师 Robert Rosario 在发布稿中说，他用这个流程处理客户账目，把一部分逐笔录入的工作变成审核待批准的建议。</p></div></div><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>Rosario 的试用具体改变了处理一笔交易的步骤。审核者能从 QuickBooks 的变更记录回看会话和批准过程，这决定了节省的录入工作能否转化成可复核的自动化。</p><div class="sources" aria-label="洞察参照"><a href="https://claude.com/resources/articles/intuit-quickbooks-in-claude" target="_blank" rel="noopener noreferrer">Anthropic 介绍与官方演示</a></div></div><div class="sources" aria-label="一手来源"><a href="https://claude.com/resources/articles/intuit-quickbooks-in-claude" target="_blank" rel="noopener noreferrer">Anthropic 介绍与官方演示</a><a href="https://claude.com/changelog/intuit-quickbooks-in-claude" target="_blank" rel="noopener noreferrer">Claude 更新日志及权限说明</a></div></div></div></article>
+<article class="story spread" aria-labelledby="minimax-mflashkv"><div class="story-copy">
+    <header>
+      <div class="meta"><span>推理与存储 · 国产算力</span><span class="status">NVMe 引擎开源 · M4 作者测试</span><span>12 月 7 日 · 公告日期</span></div>
+      <h2 id="minimax-mflashkv">MiniMax 开源 NVMe 读写引擎，让加速器提前取回 KV</h2>
+    </header><div class="body-text"><p>长会话里，有些历史 KV 很久才用一次，仍占着高速显存。MiniMax 的 M4 用 MSA2 提前两层挑出即将使用的块。索引留在显存，缺失的块由加速器按 4 KiB 页批量从 SSD 取回，尽量与模型计算重叠。MiniMax 于 12 月 7 日开源其中的 NVMe 读写引擎。</p><p>论文在多节点 GPU 集群上用平均输入约 114K token 的 DeepSWE 会话回放，使用相同 M4 模型，并按每个解码进程的请求数匹配批量。配 32 块 SSD 时，解码吞吐达到全显存方案的 95.1%–97.5%。开源代码还提供昇腾 950 向量核走 UDMA 发起读写的路径。</p></div><dl class="definition"><dt>KV 缓存</dt><dd>历史 token 的注意力键和值。推理服务把它们缓存起来，让模型生成下一个 token 时不用从头重算。</dd></dl><div class="insight"><strong>洞察点</strong><p>M4 提前两层选中将要使用的块，才有机会让 SSD 读取与计算重叠。同一引擎接到别的模型时，选块能提前多久、读回数据要等多久，会直接影响实际的解码速度。</p><div class="sources" aria-label="洞察参照"><a href="https://www.minimax.io/blog/mflashkv-open" target="_blank" rel="noopener noreferrer">MiniMax 发布与 M4 实测图</a></div></div><p class="follow"><mark>下次看</mark><span>看能否公开 M4 之外的接入对照，在同模型、同上下文和同批量下测缓存命中率、读盘等待和输出 token 延迟。</span></p><div class="sources" aria-label="一手来源"><a href="https://www.minimax.io/blog/mflashkv-open" target="_blank" rel="noopener noreferrer">MiniMax 发布与 M4 实测图</a><a href="https://arxiv.org/html/2612.09588v1#S8" target="_blank" rel="noopener noreferrer">论文第 8 节与固定批量对照</a><a href="https://github.com/MiniMax-AI/MFlashKV" target="_blank" rel="noopener noreferrer">开源引擎与昇腾条件</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://file.cdn.minimax.io/public/mflashkv-architecture-2-1796705006025.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://file.cdn.minimax.io/public/mflashkv-architecture-2-1796705006025.png" alt="MiniMax 比较 SSD、DRAM 和 HBM 放置 KV 缓存的解码吞吐" decoding="async">
+      </a>
+      <figcaption>横轴是每个解码进程同时处理的请求数，纵轴是每秒输出 token 数。三条线比较 GPU 实验中以 SSD、主机内存和高带宽显存保存 KV 的方案。<span class="credit">MiniMax 技术博客 · <a href="https://file.cdn.minimax.io/public/mflashkv-architecture-2-1796705006025.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="silent-hyperparameter"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 推理复现</span><span class="status">NeurIPS 主会 · 作者对照</span><span>12 月 9 日 · 悉尼海报</span></div>
+      <h2 id="silent-hyperparameter">同一模型换推理后端，数学题正确率相差 16.60 个百分点</h2>
+    </header><div class="body-text"><p>作者在同一张 H100 上用同一个模型、FP16 精度与贪心解码做对照。DeepSeek R1 Distill Qwen 7B 在 GSM8K 数学题集上，用 Transformers 得 78.47%，Ollama 得 61.87%。Ollama 使用 GGUF 格式的 FP16 权重。论文于 2026 年 5 月 19 日公开，今天在 NeurIPS 悉尼展示。</p><p>作者单独把 Ollama 的重复惩罚从默认的 1.1 调到 1.0，准确率回到 73.54%。另一次独立实验只去掉后端额外插入的序列起始标记，准确率回到 69.22%。</p></div><dl class="definition"><dt>重复惩罚</dt><dd>后端生成下一个 token 前，给已出现的 token 降低相对分数。这可能改变解题过程中本来应该重复的符号或文字。</dd></dl><div class="insight"><strong>洞察点</strong><p>单改一项解码默认值已经让正确率改变 11.67 个百分点。若要复现结果，除了模型和后端版本，还应记录后端实际收到的 token 序列与最终采用的解码参数。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2605.19537v3#S6" target="_blank" rel="noopener noreferrer">论文第 6 节与附录实验</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2605.19537v3#S6" target="_blank" rel="noopener noreferrer">论文第 6 节与附录实验</a><a href="https://neurips.cc/virtual/2026/loc/sydney/poster/155935" target="_blank" rel="noopener noreferrer">NeurIPS 悉尼海报与时间</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2605.19537v3/heatmap_gsm8k_vs_transformers_disagreement.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2605.19537v3/heatmap_gsm8k_vs_transformers_disagreement.png" alt="与 Transformers 相比，各推理后端对 GSM8K 的输出不一致率" decoding="async">
+      </a>
+      <figcaption>热图表示逐题输出相对 Transformers 的不一致比例。正文的 16.60 个百分点来自另外一张表里的整套题准确率差。<span class="credit">《The Silent Hyperparameter》作者 · <a href="https://arxiv.org/html/2605.19537v3/heatmap_gsm8k_vs_transformers_disagreement.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="aliyun-happywan"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界 · 视频模型</span><span class="status">百炼已上线 · 异步 API</span><span>12 月 8 日</span></div>
+      <h2 id="aliyun-happywan">阿里云百炼上线 HappyWan，单次最长可生成 45 秒视频</h2>
+    </header><div class="body-text"><p>阿里云在百炼开放 HappyWan 和 HappyWan Prime。一次请求可生成最长 45 秒的视频，最多带 50 张图片、10 段视频、10 段音频作为参考。参考视频和音频各有合计时长限制。</p><p>API 接收任务后异步返回，客户端用任务 ID 查询结果。Prime 是同能力范围下处理更快的版本，官方文档未给具体成片用时。</p></div><div class="insight"><strong>洞察点</strong><p>45 秒和多模态参考让制作者可以把相邻镜头放进同一条任务。能否省去后续拼接，取决于人物、动作和声音能否跨镜头连续。</p><div class="sources" aria-label="洞察参照"><a href="https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-api-reference" target="_blank" rel="noopener noreferrer">阿里云 HappyWan API 参数</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-api-reference" target="_blank" rel="noopener noreferrer">阿里云 HappyWan API 参数</a><a href="https://developer.aliyun.com/article/1795794" target="_blank" rel="noopener noreferrer">百炼上线公告</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://ucc.alicdn.com/pic/developer-ecology/p77onh336chi6_98fecd380f874dd8b68f17daa88725aa.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://ucc.alicdn.com/pic/developer-ecology/p77onh336chi6_98fecd380f874dd8b68f17daa88725aa.png" alt="阿里云 HappyWan 的产品首页" decoding="async">
+      </a>
+      <figcaption>阿里云发布稿展示的产品入口。正文中的时长和参考素材限制来自 API 说明。<span class="credit">阿里云 HappyWan 发布稿 · <a href="https://ucc.alicdn.com/pic/developer-ecology/p77onh336chi6_98fecd380f874dd8b68f17daa88725aa.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="maxtext-mpmd">
+    <header>
+      <div class="meta"><span>训练框架 · 流水线并行</span><span class="status">前两份已合入 · 实验性</span><span>12 月 9 日</span></div>
+      <h2 id="maxtext-mpmd">MaxText 拆开两种反向梯度，给流水线腾出调度空间</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>流水线训练中，上一个阶段需要收到输入梯度才可继续反传。本阶段的权重梯度可以择机计算。MaxText 从反向 jaxpr 中按依赖拆出这两部分，让纯 JAX 的实验性流水线可以独立安排它们。</p><p>前两份已合入。第二份加了 Pathways 后端助手和性能跟踪。作者在四个逻辑 CPU 设备上运行第一份的 101 个单元测试，全部通过。跨阶段传输仍在评审，整模型的执行驱动在后续补丁。</p></div></div><dl class="definition"><dt>jaxpr</dt><dd>JAX 把 Python 函数跟踪成可分析的算子与值依赖表示。这里用它识别梯度计算之间的依赖。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>先送回输入梯度，上一段就有机会更早继续反传。本段能把权重梯度放进其他空闲时隙，等整模型驱动接上后，可以同时核对设备空转时间和中间张量的显存峰值。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6804" target="_blank" rel="noopener noreferrer">拆分反向梯度的第一份改动</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6804" target="_blank" rel="noopener noreferrer">拆分反向梯度的第一份改动</a><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6805" target="_blank" rel="noopener noreferrer">Pathways 后端助手</a><a href="https://github.com/AI-Hypercomputer/maxtext/pull/6806" target="_blank" rel="noopener noreferrer">跨阶段传输提案</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="nemotron-cascade-award"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 强化学习</span><span class="status">NeurIPS 最佳论文 · 模型权重公开</span><span>12 月 9 日 · 悉尼口头报告</span></div>
+      <h2 id="nemotron-cascade-award">Nemotron-Cascade 获最佳论文，把数学和代码分阶段训练</h2>
+    </header><div class="body-text"><p>NVIDIA 作者把人类反馈强化学习、指令遵循、数学、代码和软件工程依次排成训练阶段。不同类型的答案生成和判分速度差别很大，分阶段后，每段可以独立设置采样、回答长度和评分规则。</p><p>论文于 2025 年 12 月 15 日首次公开，14B Thinking 权重可下载。作者以 64K token 推理预算评估 14B 模型，它在 LiveCodeBench v5/v6 上超过用于生成监督训练代码数据的 DeepSeek-R1-0528。其 v6 成绩在代码强化学习后为 74.8%，再经过软件工程强化学习后为 74.6%。NeurIPS 12 月 8 日公布最佳论文，今天北京时间 12:45 在悉尼口头报告。</p></div><dl class="definition"><dt>强化学习阶段</dt><dd>模型生成答案，用评分规则去评判，再由训练更新模型。不同任务可以用不同验证方式，例如代码可以运行测试。</dd></dl><div class="insight"><strong>洞察点</strong><p>v6 在两段强化学习之间出现了 0.2 个百分点的变化。每阶段保留同一组先前任务做回测，能呈现最终成绩单里看不到的变化。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2512.13607v2" target="_blank" rel="noopener noreferrer">论文第 4 节与分阶段成绩</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2512.13607v2" target="_blank" rel="noopener noreferrer">论文第 4 节与分阶段成绩</a><a href="https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/" target="_blank" rel="noopener noreferrer">NeurIPS 获奖公告与日程</a><a href="https://research.nvidia.com/labs/nemotron/nemotron-cascade/" target="_blank" rel="noopener noreferrer">作者项目</a><a href="https://arxiv.org/abs/2512.13607" target="_blank" rel="noopener noreferrer">论文首发与修订</a><a href="https://huggingface.co/nvidia/Nemotron-Cascade-14B-Thinking" target="_blank" rel="noopener noreferrer">14B Thinking 模型卡</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://research.nvidia.com/labs/nemotron/images/nemotron-cascade/lcb_through_cascade_rl.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://research.nvidia.com/labs/nemotron/images/nemotron-cascade/lcb_through_cascade_rl.png" alt="14B Thinking 在各训练阶段的 LiveCodeBench v6 成绩" decoding="async">
+      </a>
+      <figcaption>作者用同一组 LiveCodeBench v6 问题追踪训练阶段，图中也给出监督训练数据教师 DeepSeek-R1-0528 的参照线。<span class="credit">NVIDIA Nemotron 作者项目 · <a href="https://research.nvidia.com/labs/nemotron/images/nemotron-cascade/lcb_through_cascade_rl.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="dynamo-image-kv">
+    <header>
+      <div class="meta"><span>推理运行时 · 多模态</span><span class="status">Dynamo 主线 · 作者验证缓存命中</span><span>12 月 8 日</span></div>
+      <h2 id="dynamo-image-kv">Dynamo 按图片内容匹配缓存，相同图文多复用四块</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>相同文本可以配上不同图片。Dynamo 现在能为 Inkling-2-Mini 识别图片占位符和图块数，并用图片内容哈希区分 KV 缓存块。路由器据此查找已经保存对应状态的推理进程。</p><p>作者在单张 RTX PRO 5000 Blackwell 24 GB 上启用该功能，使用配套 vLLM 改动、320×320 图片和 16 token 缓存块。同文同图的首次请求命中 2/7 块，重发命中 6/7 块，从 32 到 96 个 token。保持文本、换一张图时命中 2/7 块。这组测试报告的是命中结果。</p></div></div><dl class="definition"><dt>KV 路由</dt><dd>请求进入模型之前，网关把它分给已经持有相关历史状态的计算进程，减少重复计算。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同图多命中四块，换图时仍可复用原先的两块。多模态路由的回归测试可以把这两组输入保留在一起，同时检查可共享的文本前缀和图片缓存是否隔离。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/ai-dynamo/dynamo/pull/19631" target="_blank" rel="noopener noreferrer">Dynamo 合入及同图、换图对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/ai-dynamo/dynamo/pull/19631" target="_blank" rel="noopener noreferrer">Dynamo 合入及同图、换图对照</a><a href="https://github.com/ai-dynamo/dynamo/pull/19629" target="_blank" rel="noopener noreferrer">配套 vLLM 连接及缓存标识改动</a></div></div></div></article>
+<article class="story" aria-labelledby="wasmtime-replay">
+    <header>
+      <div class="meta"><span>传统工具链 · WebAssembly 运行时</span><span class="status">Wasmtime 主线已合入 · 集成测试</span><span>12 月 9 日</span></div>
+      <h2 id="wasmtime-replay">Wasmtime 能按轨迹回放核心 WebAssembly</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Wasmtime 主线可按轨迹回放 core WebAssembly。构建需启用实验性 rr 特性，运行时指定 RrConfig::Replaying，并提供轨迹和对应的模块字节码。回放器接管原本会触发的宿主函数调用，并从记录恢复它对 Wasm 模块可见的影响。</p><p>合入的集成测试涵盖导入函数调用、内存扩展失败和模块字节码供给。目前回放在轨迹结尾停止，可以只读检查运行状态 Store。接入来宾调试选项还需后续改动。</p></div></div><dl class="definition"><dt>宿主调用</dt><dd>Wasm 模块离开自身执行环境，向宿主程序申请执行一个导入函数。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>回放时可以用记录重现宿主调用给来宾的结果和内存变化，原宿主函数无需再次执行。现在适合对照轨迹末尾的状态，判断差异最早发生在哪一条指令还需更细的停点。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/bytecodealliance/wasmtime/pull/15531" target="_blank" rel="noopener noreferrer">主线合入说明</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/bytecodealliance/wasmtime/pull/15531" target="_blank" rel="noopener noreferrer">主线合入说明</a><a href="https://github.com/bytecodealliance/wasmtime/blob/1c1d240c14b4751b1eb0574163919a8745177428/tests/all/record_replay.rs" target="_blank" rel="noopener noreferrer">固定版本的录制与回放测试</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
