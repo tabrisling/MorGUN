@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-11</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body); overflow-wrap: anywhere;
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-11">2026 年 12 月 11 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="tilelang-ascend-aicpu">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾设备控制</span><span class="status">TileLang 开放提案 · 作者真机验证</span><span>12 月 10 日</span></div>
+      <h2 id="tilelang-ascend-aicpu">TileLang 提议在昇腾上就地整理序列元数据，再交给 AI Core</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>变长序列的长度等信息已经在加速卡显存里，取回主机再发出后续任务就要多走一趟。TileLang 新提案允许用 ascend_aicpu 目标写这类控制逻辑，由 Bisheng/HCC 编成 AArch64 设备程序，再由 ACL 异步提交。AI CPU 的结果留在设备全局内存，供同一条流上的后续 AI Core 内核读取。</p><p>作者在单张 Ascend 950DT 9574 上报告选定用例 177 项通过、1 项双卡用例跳过。AI CPU 生成序列元数据、AI Core 在同流读取的示例已跑通。提案目前按单逻辑任务串行运行，局部数组合计最多 32 KiB。</p></div></div><dl class="definition"><dt>AI CPU</dt><dd>昇腾设备侧用于控制、标量处理等任务的处理器。这里用它计算元数据，将大块张量计算留给 AI Core。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>现有示例已经能把序列元数据从 AI CPU 直接交给同流的 AI Core。若把这条链用到动态批处理中，可以固定序列与后续算子，对照有无主机回读时的等待差异。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/tile-ai/tilelang/pull/5324" target="_blank" rel="noopener noreferrer">TileLang 提案与编译接口</a></div></div><p class="follow"><mark>下次看</mark><span>看提案是否合入，以及注意力或动态批处理是否给出同输入的主机回读与设备内交接对照。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/tile-ai/tilelang/pull/5324" target="_blank" rel="noopener noreferrer">TileLang 提案与编译接口</a><a href="https://github.com/ChaoyangJi/tilelang/blob/d1cf6b40318281f1bf09aa8405dd3d081cab0516/docs/ascend/aicpu_validation.md" target="_blank" rel="noopener noreferrer">固定版本的验证记录</a><a href="https://github.com/ChaoyangJi/tilelang/blob/d1cf6b40318281f1bf09aa8405dd3d081cab0516/docs/ascend/aicpu_design.md" target="_blank" rel="noopener noreferrer">固定版本设计与原流程图</a><a href="https://github.com/ChaoyangJi/tilelang/blob/d1cf6b40318281f1bf09aa8405dd3d081cab0516/examples/ascend/aicpu/sequence_metadata.py" target="_blank" rel="noopener noreferrer">AI CPU 生成、AI Core 消费的示例</a></div></div></div></article>
+<article class="story spread" aria-labelledby="timelyrt"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · AI 编译器与推理运行时</span><span class="status">北大等预印本 · 作者基准</span><span>12 月 11 日 · arXiv 公告</span></div>
+      <h2 id="timelyrt">北大 TimelyRT 把推理调度和 GPU 内核一起编译</h2>
+    </header><div class="body-text"><p>推理框架通常手写 CPU 调度，再调用分开实现的 GPU 算子。TimelyRT 把模型、推理流程和硬件分别描述。编译器用同一份带时序的中间表示检查依赖，推导缓冲区何时可以回收、GPU 的流何时需要同步，再生成 C++ 主机运行时和 Triton 内核。</p><p>作者在 12 种单卡或双卡配置上用 Prefix-Agent 负载做比较。p95 首 token 时延比分别为 vLLM 0.14.1 的 0.47 倍和 SGLang 0.5.8.post1 的 0.90 倍，输出吞吐比分别为 1.10 倍和 0.99 倍，均为几何平均。预热后显存的对照差控制在 256 MiB 以内。个别组首 token 仍更慢，且 Qwen3.5-27B 的两种基线对混合状态的前缀缓存支持不同。</p></div><dl class="definition"><dt>p95 首 token 时延</dt><dd>把请求按等到第一个 token 的时间排队，95% 的请求在这个时间内拿到第一个 token。它反映相比平均值更慢的一部分请求。</dd></dl><div class="insight"><strong>洞察点</strong><p>同步时机和缓冲区回收来自同一份中间表示，让原来手写的等待也能进入编译器的优化范围。Prefix-Agent 相对 SGLang 的总体吞吐接近，首 token 时延变化值得按模型和前缀缓存能力逐组核对。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.14413v1" target="_blank" rel="noopener noreferrer">论文架构与分组对照</a></div></div><p class="follow"><mark>下次看</mark><span>看作者是否开放可运行的编译器与固定基准，以及能否对同样启用混合前缀缓存的两个框架做逐组复现。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.14413v1" target="_blank" rel="noopener noreferrer">论文架构与分组对照</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.14413v1/serving_comparison.drawio.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.14413v1/serving_comparison.drawio.png" alt="三种大模型推理引擎的 CPU 调度和 GPU 内核边界" decoding="async">
+      </a>
+      <figcaption>从上到下，依次是常见推理引擎的固定调度与执行分工、融合巨型内核，以及 TimelyRT 同时生成主机端代码和 GPU 内核的做法。<span class="credit">TimelyRT 论文 Figure 1 · <a href="https://arxiv.org/html/2612.14413v1/serving_comparison.drawio.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="canva-cora-editable"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界 · 创作 Agent</span><span class="status">Canva 分批上线 · 负责人访谈</span><span>12 月 9–10 日</span></div>
+      <h2 id="canva-cora-editable">Canva 用一个 Agent 统筹设计，初稿元素可以继续编辑</h2>
+    </header><div class="body-text"><p>Canva 12 月 9 日起分批开放 Cora。CEO Melanie Perkins 回顾，4 月上线 Canva AI 2.0 后，使用量短时间增长约三倍，团队随后重做底层。旧版把不同任务交给各自的 Agent，Cora 由一个 Agent 统筹整个项目，再调用推理模型和 Canva 自研的设计模型。</p><p>Cora 直接生成 Canva 原生的设计对象，用户可以和同事一起修改文字、换图和调整版式。发布示例中，它还可以从网站整理品牌素材，供其他设计继续使用。</p></div><dl class="definition"><dt>Canva Design Format</dt><dd>Canva 原有的设计表示，保存文字、图层和排版等可独立编辑的对象。</dd></dl><div class="insight"><strong>洞察点</strong><p>Cora 生成的是 Canva 编辑器原有的文字与设计对象，团队可以在同一份稿子里改文案、替图和调整版式。这类助手值不值得接进日常流程，要连同初稿之后的返工一起算。</p><div class="sources" aria-label="洞察参照"><a href="https://www.techradar.com/pro/we-had-our-biggest-launch-ever-and-we-thought-we-totally-crushed-it-this-is-why-canva-rolled-back-ai-2-0-and-why-cora-is-better-than-ever" target="_blank" rel="noopener noreferrer">Canva 创始人访谈</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.techradar.com/pro/we-had-our-biggest-launch-ever-and-we-thought-we-totally-crushed-it-this-is-why-canva-rolled-back-ai-2-0-and-why-cora-is-better-than-ever" target="_blank" rel="noopener noreferrer">Canva 创始人访谈</a><a href="https://www.techradar.com/pro/canva-launches-end-to-end-cora-ai-as-a-successor-to-canva-ai-2-0-and-its-95-percent-cheaper-to-run" target="_blank" rel="noopener noreferrer">Cora 发布与产品报道</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://content-management-files.canva.com/0dfa3e24-0065-41f5-b852-7efeb51ac366/04BrandfromURL.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://content-management-files.canva.com/0dfa3e24-0065-41f5-b852-7efeb51ac366/04BrandfromURL.png" alt="Canva Cora 从网址建立品牌素材包的界面" decoding="async">
+      </a>
+      <figcaption>图示从网站整理品牌素材包，颜色和字体等可以在新设计中复用，仍可由用户修改。<span class="credit">Canva 官方发布 · <a href="https://content-management-files.canva.com/0dfa3e24-0065-41f5-b852-7efeb51ac366/04BrandfromURL.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="lld-macho-icf">
+    <header>
+      <div class="meta"><span>传统工具链 · Mach-O 链接</span><span class="status">LLVM 主线 · 作者 Chromium 基准</span><span>12 月 11 日</span></div>
+      <h2 id="lld-macho-icf">lld 更早识别引用差异，Chromium 的代码折叠阶段少花约三分之一时间</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Mach-O lld 的相同代码折叠会合并行为相同的输入段。新实现把重定位类型、位置、加数等纳入初始哈希，再沿候选间的引用关系传播七轮，提前把有明显差异的代码段分开。后面仍逐轮核对候选是否等价。此次也将已排序候选的收集改为并行。</p><p>作者用 arm64 版 Chromium Framework 的约 137 万个可折叠段，开启 --icf=all、8 线程跑十次。代码折叠阶段的耗时中位数从 676 毫秒降到 453 毫秒，细分从八轮降到三轮。作者另报告新实现的一线程和八线程输出字节一致。</p></div></div><dl class="definition"><dt>重定位</dt><dd>指令或数据里待链接器填入地址的记录。两个函数机器码看上去相同，如果引用的对象不同，仍可能需要分别保留。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>机器码字节一样也可能引用不同的常量或函数。先把这些差异用于分组，可以减少后续对全体候选的细查，在作者的 Chromium 对照中，细分轮数从八降到了三。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/llvm/llvm-project/pull/241526" target="_blank" rel="noopener noreferrer">主线合入、算法与作者基准</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/pull/241526" target="_blank" rel="noopener noreferrer">主线合入、算法与作者基准</a></div></div></div></article>
+<article class="story spread" aria-labelledby="diffusion-block-parallel"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 扩散模型训练</span><span class="status">NeurIPS DiffuLM 工作坊海报 · 公开代码</span><span>12 月 11 日 · 悉尼</span></div>
+      <h2 id="diffusion-block-parallel">扩散语言模型训练到 256K 上下文，待去噪的块可以留在同一张卡</h2>
+    </header><div class="body-text"><p>分块扩散语言模型在一块内同时处理多个 token。论文把一个待去噪块交给一个进程，把多块共用的干净上下文切给不同 GPU，避免在卡间交换待去噪块自身的 K/V 和对应梯度。论文 9 月 16 日首发，今天在 NeurIPS DiffuLM 工作坊列入海报名单。</p><p>作者在两台共 16 张 H200 上做 BF16 训练对照。对同一训练目标、256K 上下文的 DiffusionGemma 26B-A4B 监督微调，吞吐量从 10,557 增至 15,359 token/s，峰值显存从 118.1 降至 113.6 GiB。同样在 256K 下，另一个只改变分块分配的对照中，前后块搭配比连续分配的吞吐高 28%。这样可以把读取长前缀的靠后块与工作量较小的前面块配对。</p></div><dl class="definition"><dt>上下文并行</dt><dd>将一条长序列切给多个 GPU。注意力需要其他分片的信息，这使切分方式同时影响显存和通信。</dd></dl><div class="insight"><strong>洞察点</strong><p>让待去噪的数据留在本地，减少了卡间搬运。前后块搭配的对照说明，还得把各卡的注意力工作量配平。即使每张卡分到的块一样多，整步仍可能被最慢的一张拖住。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2609.19242v1#A9" target="_blank" rel="noopener noreferrer">论文分块负载对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2609.19242v1#S5.SS2" target="_blank" rel="noopener noreferrer">论文与 256K 组对照</a><a href="https://arxiv.org/html/2609.19242v1#A9" target="_blank" rel="noopener noreferrer">论文分块负载对照</a><a href="https://7amin.github.io/diffulm-neurips2026/papers.html" target="_blank" rel="noopener noreferrer">NeurIPS DiffuLM 录用名单</a><a href="https://github.com/ScalingIntelligence/Turbo-dLLM" target="_blank" rel="noopener noreferrer">作者仓库</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2609.19242v1/sequence_length_scaling.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2609.19242v1/sequence_length_scaling.svg" alt="两种模型随训练上下文长度变化的速度比" decoding="async">
+      </a>
+      <figcaption>横轴是上下文长度，图中展示两种模型开启分块并行后的相对吞吐。正文取 DiffusionGemma 在 256K 的一组。<span class="credit">论文作者 Figure 5 · <a href="https://arxiv.org/html/2609.19242v1/sequence_length_scaling.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="sglang-lora-workspace">
+    <header>
+      <div class="meta"><span>推理运行时 · 显存管理</span><span class="status">SGLang 主线 · 提交者实测</span><span>12 月 11 日</span></div>
+      <h2 id="sglang-lora-workspace">SGLang 让预填充和解码的 LoRA 图共用临时显存</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>推理服务会为预填充和逐词解码分别录制 GPU 执行图。即使这些图在同一条流上先后运行，过去也可能各自占用一块临时显存。SGLang 让同一流的图共用工作区，连生命周期错开的中间结果也可使用同一段地址。</p><p>在 PR 的 GB300 微基准中，作者用 Qwen3.5-122B 的单个 MoE 层形状、BF16、CuTe DSL 后端、LoRA 秩 16 和 8 个适配器槽。录制 256 token 的解码图和 8,192 token 的预填充图后，工作区从 2,335 降到 965 MiB。另一组 GB300 整模测试用 NVFP4、单卡与固定静态显存比例 0.8，图捕获后空闲显存从 50.22 增至 51.17 GB，KV 缓存池在图捕获前就已定好。</p></div></div><dl class="definition"><dt>LoRA</dt><dd>用一组小权重给同一底座模型加不同能力。为多个适配器服务时，框架同时需要中间计算用的临时显存。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>同流共用工作区增加了整模图捕获后的空闲显存。要把余量用来接更多会话，得在显存规划里将它分给 KV 缓存池，这组固定比例的实验尚未这么做。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/sgl-project/sglang/pull/56518" target="_blank" rel="noopener noreferrer">SGLang 合入、显存基准与整模条件</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/sgl-project/sglang/pull/56518" target="_blank" rel="noopener noreferrer">SGLang 合入、显存基准与整模条件</a></div></div></div></article>
+<article class="story" aria-labelledby="mazda-astra-aero">
+    <header>
+      <div class="meta"><span>业界幕后 · 工程设计</span><span class="status">OpenAI 与马自达联合案例 · 仿真</span><span>12 月 9 日</span></div>
+      <h2 id="mazda-astra-aero">马自达让 Agent 改车头，整车仿真却在车尾发现了问题</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>马自达首席工程师 Akihiro Nakata 说，工程师找到有利于气流的造型，设计师常追问它非得长成这样吗。合作团队让 Astra 在约 24 小时里改动并测试几十版格栅与引擎盖之间的面板。OpenFOAM 车头局部仿真中，有一个方案让总压亏损比量产面板低 12.8%。</p><p>马自达再用 STAR-CCM+ 做更高保真的整车非稳态仿真，车头改善依然存在，但改变后的气流增加了车尾阻力，反而让整车风阻上升。团队随后换成整车优化，让多个 Agent 一起改车头、车轮和尾翼等部件。这里的结果来自合作团队仿真。</p></div></div><dl class="definition"><dt>总压亏损</dt><dd>可近似理解为空气流过车头时损失了多少机械能。整车阻力还取决于气流怎样绕过车身和离开车尾。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>一个造型既能使车头总压亏损下降 12.8%，又能使整车风阻上升。日内生成几十版设计之后，局部仿真适合用来筛选，决定哪些设计值得推进还得看整车。</p><div class="sources" aria-label="洞察参照"><a href="https://openai.com/index/mazda-openai-automotive-design-astra/" target="_blank" rel="noopener noreferrer">OpenAI 与马自达联合工程案例及仿真视频</a></div></div><div class="sources" aria-label="一手来源"><a href="https://openai.com/index/mazda-openai-automotive-design-astra/" target="_blank" rel="noopener noreferrer">OpenAI 与马自达联合工程案例及仿真视频</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="engram-train-and-decode"><div class="story-copy">
+    <header>
+      <div class="meta"><span>训练 · 推理通信</span><span class="status">Megatron 草案与 DeepEP 开放 PR · 各自验证</span><span>12 月 10 日</span></div>
+      <h2 id="engram-train-and-decode">Engram 分布式查表的新尝试，从训练图到推理队列</h2>
+    </header><div class="body-text"><p>Engram 会用输入的一小段词元查大表。Megatron-LM 的草案把查表和反传放进可重放的 CUDA Graph，固定张量外形和存储地址，词元归属、重复行与梯度路由每步仍重新计算。作者在 4 张 GB300 上用合成数据和长度 128 的序列跑了 8 层 Qwen 混合模型的六步训练，并另在两个 NVLink 域核对了对称内存查表的输出和梯度。提案没有报告训练提速。</p><p>DeepEP 的另一个推理提案先为最大词元数预留远程读队列，再按本步要查的词元数选择启用几条。作者用 16 台机器共 64 张 GB300 级 GPU 跑 DeepSeek-V4.1-Flash 的 64 路专家并行解码，单步配置为每路含 3 个额外预测词元。每卡并发 64 时，两条队列的平均步时为 13.48 毫秒，一条为 21.97 毫秒。每卡并发 8 时，一条更快。每个点只跑一次，观察 54 步。</p></div><dl class="definition"><dt>Engram</dt><dd>从一小段词元算出索引，再取出相应表行参与模型计算。表分布到不同设备后，谁存着这一行以及怎样取回来就成了系统问题。</dd></dl><div class="insight"><strong>洞察点</strong><p>DeepEP 的对照里，并发从 64 降到 8 时，最快的队列数也从两条变成一条。把队列上限和每步的启用数分开，可以为高峰预留容量，同时避开低并发时额外开队列的代价。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/deepseek-ai/DeepEP/pull/853" target="_blank" rel="noopener noreferrer">DeepEP 队列实现与解码数据</a></div></div><p class="follow"><mark>下次看</mark><span>看 Megatron 训练图能否给出同模型的训练耗时对照，以及 DeepEP 能否在更多并发和网络配置下复现队列数的取舍。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/NVIDIA/Megatron-LM/pull/10413" target="_blank" rel="noopener noreferrer">Megatron-LM 训练图与验证</a><a href="https://github.com/deepseek-ai/DeepEP/pull/853" target="_blank" rel="noopener noreferrer">DeepEP 队列实现与解码数据</a><a href="https://arxiv.org/html/2601.07372v2#S1.F1" target="_blank" rel="noopener noreferrer">Engram 作者论文</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2601.07372v2/engram_arch.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2601.07372v2/engram_arch.svg" alt="Engram 模块从词元片段查表并把检索结果融入当前状态" decoding="async">
+      </a>
+      <figcaption>左侧是装入 Engram 模块的模型层。右侧放大模块，展示词元片段的哈希查表，以及怎样把取回的向量融入当前状态。<span class="credit">DeepSeek 等，Engram 论文 Figure 1 · <a href="https://arxiv.org/html/2601.07372v2/engram_arch.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="skillcache"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · Agent 工具执行</span><span class="status">NeurIPS AgenticOS 工作坊 · 作者对照</span><span>12 月 11 日 · 悉尼</span></div>
+      <h2 id="skillcache">SkillCache 先让 Agent 跑一次，再把重复的工具步骤编成程序</h2>
+    </header><div class="body-text"><p>Agent 每次照着技能说明逐步调用工具，会反复为同一套流程花推理 token。SkillCache 从一次已完成的执行中提取重复步骤，编成能接收新参数的程序，需要语言判断的部分仍交给模型。系统先回放验证，失配时可回到原技能。论文 11 月 5 日首发，列入今天的 NeurIPS AgenticOS 工作坊短讲。</p><p>作者在 Claude Code 上用 87 个 SkillsBench 任务比较同一请求的热执行。三次运行平均，Sonnet 4.6 和 Opus 4.8 分别节省 81% 和 74% 的 token，任务平均得分接近。这里未计入第一次执行和编译。改变输入的试验发现，三个由 Sonnet 生成的程序写死了旧值，换输入之后就答错。</p></div><dl class="definition"><dt>Agent 技能</dt><dd>给 Agent 的一套工作说明和辅助文件。任务重复时，技能可以被多次调用，每次输入仍可能不同。</dd></dl><div class="insight"><strong>洞察点</strong><p>复用同一个请求省下了大量 token，新请求却会暴露写死的旧参数。验证是否值得缓存时，可以把输入稍作改变，再检查编好的步骤是否会正确绑定新值。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2611.10022v1" target="_blank" rel="noopener noreferrer">论文比较与迁移失败例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2611.10022v1" target="_blank" rel="noopener noreferrer">论文比较与迁移失败例</a><a href="https://agentic-fmos.github.io/#accepted-papers" target="_blank" rel="noopener noreferrer">NeurIPS AgenticOS 官方议程</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2611.10022v1/figure1-cold-warm.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2611.10022v1/figure1-cold-warm.svg" alt="同一技能首次运行及复用程序时的调用流程" decoding="async">
+      </a>
+      <figcaption>论文用同一任务对比首次运行和热执行。由执行器串接已有程序，模型只在需要填入新值或作判断时介入。<span class="credit">SkillCache 论文 Figure 1，CC BY 4.0 · <a href="https://arxiv.org/html/2611.10022v1/figure1-cold-warm.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="xla-bf16-topk">
+    <header>
+      <div class="meta"><span>AI 编译器 · XLA GPU</span><span class="status">XLA 主线 · 按形状启用</span><span>12 月 11 日</span></div>
+      <h2 id="xla-bf16-topk">XLA 让一部分 BF16 TopK 跳过完整排序，保住同分时的索引顺序</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>取最大的 K 项时，完整排序可能做了多余工作。以前 XLA 很早就把小于 65,536 项的 BF16 TopK 改写为打包排序再截取，后续 GPU 识别不到原意。新流程让 GPU 重写器能识别排序与截取的组合，再选择专门实现。稳定 RAFT 路径把经变换的 BF16 位型与反向编码的 16 位索引合成 32 位键，同值时较早的索引优先，结束后再还原值和索引。</p><p>这条路径只接收输入最后一维小于 65,536 的形状，K 超过 1,024 或启发式判断不合适时仍可回退完整排序。固定测试中，批量 256、长度 4,096、取前 128 项时，B200 的稳定 TopK 走 RAFT U32，H100 仍走完整排序。测试还覆盖 NaN 位型和长度 65,535 的边界输入。</p></div></div><dl class="definition"><dt>TopK</dt><dd>从一排数里找最大的 K 个，并返回它们的位置。常用在检索、候选采样和专家选择。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>先保留 TopK 的含义，后端才有机会按工作量和硬件决定是否完整排序。同一形状在 H100 和 B200 已走不同实现，做回归时值得同时记录选中的内核和同分候选的索引。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/openxla/xla/pull/54774" target="_blank" rel="noopener noreferrer">BF16 TopK 调度合入</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/openxla/xla/pull/54774" target="_blank" rel="noopener noreferrer">BF16 TopK 调度合入</a><a href="https://github.com/openxla/xla/pull/54771" target="_blank" rel="noopener noreferrer">稳定 32 位键实现</a><a href="https://github.com/openxla/xla/blob/d17c30cb41ab3ed46af1ae4d1fe355846e6c76b6/xla/backends/gpu/gpu_compiler_test.cc" target="_blank" rel="noopener noreferrer">两种 GPU 的固定分派测试</a></div></div></div></article></section>
+  </main>
+</body>
+</html>
