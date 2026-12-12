@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-12</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body); overflow-wrap: anywhere;
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-12">2026 年 12 月 12 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story" aria-labelledby="tla-ascend-ssbuf">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾跨核</span><span class="status">Triton-Ascend 草案 · 作者真机测试</span><span>12 月 11 日</span></div>
+      <h2 id="tla-ascend-ssbuf">Triton-Ascend 提议直接表达核间通信，三组 FlashMLA 耗时接近 Ascend C</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>昇腾的矩阵核和向量核各算一段时，需要交接少量索引和状态。Triton-Ascend 草案把跨核标量读写、显式缓存失效与交织加载接进算子编程接口。作者的稀疏 FlashMLA 预填充示例改用这些接口后，省去了原先的编译流程替换和 IR 文本改写。共享字节怎么划分、两个核何时同步，仍由写算子的人决定。</p><p>作者用 Ascend 950PR 9579 和 CANN 9.3.0，与固定提交的 Ascend C 对照。每组在同一张卡上做 15 次成对测量，交替执行并分别清 L2 缓存。查询和 KV 长度均为 4,096、64 个注意力头且每行选 640 项时，Ascend C 为 939.131 微秒，TLA 为 941.515 微秒，三组耗时差均小于 0.3%。这三组用的是 BF16 和一矩阵核配两向量核的写法，还需要配套的 AscendNPU-IR 改动。</p></div></div><dl class="definition"><dt>SSBUF</dt><dd>混合核任务里矩阵核和向量核可以共享的一段片上空间。此例用它交接状态，读写顺序和缓冲区划分由调用方保证。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这三组配对说明，稀疏 FlashMLA 可以用草案接口表达原来的核间交接，并跑到接近 Ascend C 的耗时。要迁移另一种算子，先看它需要的共享区和同步顺序能否沿用这套接口。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/triton-lang/triton-ascend/pull/3819" target="_blank" rel="noopener noreferrer">Triton-Ascend 提案与配对数据</a></div></div><p class="follow"><mark>下次看</mark><span>看配套 AscendNPU-IR 改动和固定安装包何时就绪，以及 950DT 能否复现同一个算例。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/triton-lang/triton-ascend/pull/3819" target="_blank" rel="noopener noreferrer">Triton-Ascend 提案与配对数据</a><a href="https://gitcode.com/Ascend/AscendNPU-IR/merge_requests/6087" target="_blank" rel="noopener noreferrer">配套 AscendNPU-IR 提案</a><a href="https://github.com/deepseek-ai/FlashMLA/tree/98cea9223f942d0dac14e19a7151da860207d169" target="_blank" rel="noopener noreferrer">固定 Ascend C 基线</a></div></div></div></article>
+<article class="story spread" aria-labelledby="gpt63-persistent"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界 · 编程 Agent</span><span class="status">OpenAI 发布 · 分批开放</span><span>12 月 12 日</span></div>
+      <h2 id="gpt63-persistent">GPT‑6.3 Astra 让 Codex 为一次请求继续工作数小时</h2>
+    </header><div class="body-text"><p>OpenAI 发布 GPT‑6.3 Astra，在 Codex 与 Responses API 加入持续工作模式，一次请求可以运行数小时，给模型时间验证结果和重试。ChatGPT、Codex 也开始分批上线新模型和音视频理解。发布页用一段合成的网球视频演示了怎样把画面和击球声用于估计轨迹。</p><p>在发布公告的内部 KernelGen 1P 对照中，同一款模型为 OpenAI 芯片编写算子，由测试检查输出是否正确、是否比参考实现更快。常规最高推理档得分 60.8%，持续模式为 76.5%。这是两个时间预算不同的模式，公告未给出这组算子题的完整用时和成本。</p></div><dl class="definition"><dt>持续工作模式</dt><dd>给单次请求较长的执行时间，让模型能多轮使用工具、核对结果并尝试其他方案。</dd></dl><div class="insight"><strong>洞察点</strong><p>算子有可反复运行的正确性与速度测试，模型可以根据结果继续修改。要判断延长执行是否划算，还需要把最终得分和多花的时间、成本一起看。</p><div class="sources" aria-label="洞察参照"><a href="https://openai.com/index/introducing-gpt-6-3-astra/#persistent-mode" target="_blank" rel="noopener noreferrer">OpenAI 发布公告和持续模式对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://openai.com/index/introducing-gpt-6-3-astra/#persistent-mode" target="_blank" rel="noopener noreferrer">OpenAI 发布公告和持续模式对照</a><a href="https://deploymentsafety.openai.com/gpt-6-3-astra#kernelgen-1p" target="_blank" rel="noopener noreferrer">系统卡的算子题型与评分方法</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/tennis-rally-poster.f11a8165.webp" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/tennis-rally-poster.f11a8165.webp" alt="OpenAI 网球音视频理解演示使用的合成源视频" decoding="async">
+      </a>
+      <figcaption>官方演示的源视频海报。合成的单机位网球录像用来展示音画联合分析，模型利用球的位置和击球声估计轨迹。<span class="credit">OpenAI 发布页演示截图 · <a href="https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/tennis-rally-poster.f11a8165.webp" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="gcc-zstd-loop-csel">
+    <header>
+      <div class="meta"><span>传统工具链 · GCC AArch64</span><span class="status">GCC 主线 · 提交者定位回归</span><span>12 月 11 日</span></div>
+      <h2 id="gcc-zstd-loop-csel">GCC 为 Zstd 解压热点保留一条可预测的分支</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>把小分支换成条件选择指令，通常能省下预测失败的开销。GCC 作者发现，Zstd 解压的热循环里，这个分支本来就预测得准。改用 csel 后，每一轮都要执行更新和选择，下一轮读位流前要等更新结束。新规则在编译器没有可靠的分支概率、用户也未覆盖成本参数，而且条件选择更新的是下轮要用的同一个寄存器时，保留分支。</p><p>提交者在 -O3 -mcpu=olympus 下追到这条依赖，报告此前主线的解压比 GCC 16.1 慢 10%–14%。此次修复约 10% 的回归，Snappy 的原有收益保留，SPEC 2026 整体变化不大。提交没有列出完整的解压输入和性能测试环境。</p></div></div><dl class="definition"><dt>csel</dt><dd>AArch64 条件选择指令。根据条件从两个寄存器值中取一个，可以把控制流分支变成数据依赖。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>少掉一条分支，有时会多一条每轮都要等的依赖。这个例子里，代价落在更新位流位置的关键路径，单看循环内指令多少会漏掉它。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/gcc-mirror/gcc/commit/a16b4d1fddb69518cd3826c9d4230f6b63df7dec" target="_blank" rel="noopener noreferrer">GCC 主线提交与验证记录</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/gcc-mirror/gcc/commit/a16b4d1fddb69518cd3826c9d4230f6b63df7dec" target="_blank" rel="noopener noreferrer">GCC 主线提交与验证记录</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="rift-satellite-edge"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 端侧视觉推理</span><span class="status">NeurIPS ML for Systems 短讲 · 地面开发板实测</span><span>12 月 12 日 · 悉尼</span></div>
+      <h2 id="rift-satellite-edge">卫星图像太大，Rift 先按问题筛图块，再分配读图算力</h2>
+    </header><div class="body-text"><p>想数港口里有几条船时，整张遥感图的大部分区域可能用不上。伊利诺伊大学厄巴纳-香槟分校的 Rift 先按问题筛图块，再按各档压缩对预期准确度和能耗的影响，给保留的图块分配视觉 token。论文 9 月 24 日首发，今天在 NeurIPS 悉尼 ML for Systems 工作坊安排短讲。</p><p>作者在 60 W 档的 Jetson AGX Orin 上用 LLaVA-1.5 7B，比较 xView 与 GLH-Bridge 的识别和计数题。较逐块全部处理，平均每问耗能低 78%、耗时低 69%，准确率从 45% 到 73%。只筛图块时，能耗和时间分别已降 64% 和 60%。这些数字来自地面开发板。</p><p>第一轮保住了 81% 的相关图块，但保留的图块里只有 17% 真正相关。第二轮分配预算时，一个飞机计数样例给清晰可见的飞机图块 72 个 token，给容易在强压缩后出现误报的空城区图块 288 个。</p></div><dl class="definition"><dt>视觉 token</dt><dd>识别器从图块提取的一组向量，语言模型读取它们得到图像信息。输入越多，回答前的预填充通常越重。</dd></dl><div class="insight"><strong>洞察点</strong><p>第一轮错删的证据以后无法补回，保留候选时应先顾及漏检。第二轮的 token 分配取决于压缩会不会改变判断，像飞机计数样例中的空城区，有时比已经看得很清楚的目标更值得多读一点。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2609.29029v1#S3" target="_blank" rel="noopener noreferrer">Rift 论文 §3 的 Orin 对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2609.29029v1#S3" target="_blank" rel="noopener noreferrer">Rift 论文 §3 的 Orin 对照</a><a href="https://arxiv.org/html/2609.29029v1#A2" target="_blank" rel="noopener noreferrer">附录 B 的飞机计数示例</a><a href="https://mlforsystems.org/schedule.html" target="_blank" rel="noopener noreferrer">工作坊官方议程</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2609.29029v1/aitr_prefilldominates.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2609.29029v1/aitr_prefilldominates.png" alt="遥感场景的图块示例，以及读图和生成回答的开销分布" decoding="async">
+      </a>
+      <figcaption>左侧是港口图像切块的船只计数示例。右上比较各处理阶段的耗时和能耗，右下显示一块图里的注意力分布。<span class="credit">Janveja 等，Rift 论文 Figure 1（CC BY 4.0） · <a href="https://arxiv.org/html/2609.29029v1/aitr_prefilldominates.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="mooncake-rdma-smallpages"><div class="story-copy">
+    <header>
+      <div class="meta"><span>推理运行时 · KV 跨机搬运</span><span class="status">Mooncake 已合并 · 提交者双卡实测</span><span>12 月 11 日</span></div>
+      <h2 id="mooncake-rdma-smallpages">Mooncake 减少小页搬运的 CPU 开销，碎片化 KV 先受益</h2>
+    </header><div class="body-text"><p>推理服务把输入处理和逐词生成分开部署时，要搬运模型读取输入后留下的 KV 缓存。空间被打散成小页后，同样的字节要提交更多传输描述。Mooncake 在经典 RDMA 路径复用任务和切片的内存，把符合条件的成功完成计数合起来更新。多段、事件和失败等情形仍走逐项处理。</p><p>提交者用两张 H20、GPUDirect RDMA、集成 MooncakeConnector 的 vLLM 和 Qwen2.5-0.5B-Instruct 做对照。64 路并发解码后出现碎片，9K token 的 111.87 MB 缓存平均要 13,656 个描述符，搬运时间由 6.59 降到 4.77 毫秒。相同字节量在连续缓存里只用约 24 个描述符，两版均为 2.55 毫秒，贪心解码结果逐 token 一致。时间来自 vLLM 的搬运指标。</p></div><dl class="definition"><dt>RDMA</dt><dd>让网卡直接在设备的内存之间读写，CPU 仍需准备搬运描述并处理完成消息。</dd></dl><div class="insight"><strong>洞察点</strong><p>同样是 111.87 MB，碎片化缓存需要比连续缓存多几百倍的描述符。连续页对照的时间几乎没动，说明看前后端缓存交接时，字节量之外还需要数 CPU 要提交和回收多少次。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/kvcache-ai/Mooncake/pull/6180" target="_blank" rel="noopener noreferrer">Mooncake 上游合入与 vLLM 测试配置</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/kvcache-ai/Mooncake/pull/6180" target="_blank" rel="noopener noreferrer">Mooncake 上游合入与 vLLM 测试配置</a><a href="https://arxiv.org/html/2407.00079v1" target="_blank" rel="noopener noreferrer">Mooncake 原始架构论文</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2407.00079v1/architecturev2.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2407.00079v1/architecturev2.svg" alt="Mooncake 原论文的预填充、KV 池与解码节点" decoding="async">
+      </a>
+      <figcaption>原论文画出请求在预填充和解码节点间的安排，KV 缓存经网络搬运。本次更改节省的是其中小页搬运路径的 CPU 开销。<span class="credit">Mooncake 论文 Figure 1 · <a href="https://arxiv.org/html/2407.00079v1/architecturev2.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="fonos-gemini-transcribe"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界幕后 · 有声书</span><span class="status">Google 两款模型发布 · 客户案例</span><span>12 月 11 日</span></div>
+      <h2 id="fonos-gemini-transcribe">有声书校对员用时间戳跳到一个可能读错的声调</h2>
+    </header><div class="body-text"><p>越南有声书平台 Fonos 的技术负责人 Khoa Nguyen 说，每本有声书发布前，团队都会对照纸本检查录音。他在谷歌公布的客户案例里介绍，校对系统把整段录音一次交给 Gemini Transcribe 1，审听人员可以按逐词时间戳跳回原声，复听一处可能读错的越南语声调。</p><p>谷歌在北京时间 12 月 11 日公布这款处理录音的模型，单次最长八小时。同日还推出针对 8 kHz 电话音频与语音助手的流式版本 Gemini Transcribe Live 1。两者已在 Gemini API 和 AI Studio 提供。Fonos 的使用方式由该公司在谷歌发布页上介绍。</p></div><div class="insight"><strong>洞察点</strong><p>校对人员看到疑点以后，还需要定位位置并听原音。逐词时间戳把转录变成回听索引，这种工作评估时也值得测从发现疑点到听见原音要多久。</p><div class="sources" aria-label="洞察参照"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/" target="_blank" rel="noopener noreferrer">Google 发布页与 Fonos 客户案例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/" target="_blank" rel="noopener noreferrer">Google 发布页与 Fonos 客户案例</a><a href="https://docs.cloud.google.com/gemini/platform/models/gemini/transcribe-1" target="_blank" rel="noopener noreferrer">Google Cloud 批转录能力与条件</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_transcribe_bundle__blog-header.width-1300.jpg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_transcribe_bundle__blog-header.width-1300.jpg" alt="两款 Gemini Transcribe 转录模型发布配图" decoding="async">
+      </a>
+      <figcaption>这是两款转录模型的官方发布图。Fonos 使用逐词时间戳复听的是批转录版本，客户案例见发布页。<span class="credit">Google 官方发布 · <a href="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini_transcribe_bundle__blog-header.width-1300.jpg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="iree-hexagon-llvm-o2">
+    <header>
+      <div class="meta"><span>AI 编译器 · 端侧 DSP</span><span class="status">IREE 开放 PR · 主机 lit 测试</span><span>12 月 12 日</span></div>
+      <h2 id="iree-hexagon-llvm-o2">IREE 试接 Hexagon 的 LLVM 优化，单函数栈用太多会报错</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>本刊 12 月 10 日报道 IREE 的手机运行时能枚举 Qualcomm Hexagon 设备。之后合入的编译路径能把手写 LLVM 方言内核做成 Hexagon ELF。今天的提案给这个实验后端接上 LLVM O2，并能导出优化前后的 IR 和 bitcode。</p><p>新检查在生成目标文件时运行。因为寄存器分配已结束，它能把被挪进栈里的值也算进去。默认单函数静态栈帧超过 12 KiB 时拒绝生成，调用链累计栈和动态栈分配仍在检查之外。作者的主机测试有 9 项通过、1 项累计栈用例按预期失败。本次编译输入仍是手写底层内核。</p></div></div><dl class="definition"><dt>栈帧</dt><dd>一次函数调用占用的栈空间。除了局部数组，寄存器装不下的临时值也可能放到栈里。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>等寄存器分配结束再量栈，才能算进中间变量因寄存器不足多占的空间。累计用栈的预期失败也点明了边界，单个函数通过后，真实子图还要验整条调用链。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/iree-org/iree/pull/25469" target="_blank" rel="noopener noreferrer">LLVM O2 与栈诊断提案</a></div></div><p class="follow"><mark>下次看</mark><span>看 IREE 能否从普通张量 IR 自动降低到 Hexagon，并在实体 Android 设备上核对一个推理子图的输入和输出。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/iree-org/iree/pull/25469" target="_blank" rel="noopener noreferrer">LLVM O2 与栈诊断提案</a><a href="https://github.com/iree-org/iree/pull/25450" target="_blank" rel="noopener noreferrer">此前合入的 ELF 编译路径</a><a href="https://github.com/tabrisling/MorGUN/blob/main/2026-12/2026-12-10.html" target="_blank" rel="noopener noreferrer">12 月 10 日设备枚举归档</a></div></div></div></article>
+<article class="story spread" aria-labelledby="coroll-mixed-versions"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 强化学习后训练</span><span class="status">CoRoll 预印本 · verl/vLLM 作者原型</span><span>12 月 12 日 · arXiv 公告</span></div>
+      <h2 id="coroll-mixed-versions">CoRoll 让同一批解码服务强化学习中不同版权重的任务</h2>
+    </header><div class="body-text"><p>异步强化学习更新权重时，有些长任务还在生成。如果每个推理实例只装一版权重，正在用旧版本的任务会让新版请求用不上空余位置。CoRoll 保存相邻版本中变动的权重值，解码时共享没变的数据，让同一批混入多个版本的请求，每条生成轨迹始终使用启动时的版本。</p><p>作者用 32 张 RTX A6000，生成和训练各用 16 张，以 BF16 Qwen3-VL-4B 跑 CodeContests，使用 vLLM 0.22.0 和 FSDP2。按训练实际消费的生成 token 每秒计，16K 输出上限时为较强基线的 2.08 倍。32K 时，相对 Laminar 为 2.90 倍，相对 PSRL 为 1.20 倍。更长的轨迹会占用更多 KV 缓存，进而限制同时生成的请求数。</p></div><dl class="definition"><dt>生成轨迹</dt><dd>从一个任务开始，模型给出回复、多轮调用工具，再用反馈继续生成的全过程。此处每条轨迹绑定一个策略版本。</dd></dl><div class="insight"><strong>洞察点</strong><p>不同版本共用一批解决的是旧请求没结束、同卡却还有生成位置的问题。输出上限到 32K 后，长轨迹的 KV 占用也会限制并发，对两条基线的收益不同，评估时要把两道限制分开看。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.16393v1#S9.SS2" target="_blank" rel="noopener noreferrer">CoRoll 论文 §9.2 端到端结果</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.16393v1#S9.SS2" target="_blank" rel="noopener noreferrer">CoRoll 论文 §9.2 端到端结果</a><a href="https://arxiv.org/abs/2612.16393" target="_blank" rel="noopener noreferrer">预印本版本记录</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.16393v1/coroll-motivation.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.16393v1/coroll-motivation.svg" alt="三种权重更新方法怎样影响并行生成任务" decoding="async">
+      </a>
+      <figcaption>从上到下依次为中途换版并重建 KV、实例各用一版难以补位，以及 CoRoll 在同一实例的同一批中运行不同版本的请求。<span class="credit">CoRoll 预印本 Figure 1 · <a href="https://arxiv.org/html/2612.16393v1/coroll-motivation.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="helion-amd-megakernel">
+    <header>
+      <div class="meta"><span>AI 编译器 · GPU 厂商后端</span><span class="status">Helion 已合并 · 提交者单内核实测</span><span>12 月 12 日</span></div>
+      <h2 id="helion-amd-megakernel">Helion 把大内核的静态流水接到 AMD，MI350X 已有单卡对照</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>大内核可以把几段 GPU 工作留在同一次启动里。Helion 给 AMD HIP 接上静态跨循环流水。依赖满足后，下一段可以开始，不必等前一阶段的全部工作组结束。还在等待的工作组通过带同步语义的原子操作检查进度，运行前会查询同一计算单元能驻留多少工作组。</p><p>作者在单张 MI350X 上用 Qwen3-30B-A3B 的一个 MoE 内核做图重放，各模式取已验证的最快配置。全阶段等待为 97.6 微秒，静态流水为 77.8 微秒。同一次验证中还核对参考输出、路由结果与 200 次连续调用。该配置下每个计算单元只能同时放两个工作组，B200 原配置要求四个，HIP 检查会拒绝。动态流水仍限 NVIDIA。</p></div></div><dl class="definition"><dt>阶段间栅栏</dt><dd>等前一阶段的全部参与者完成，再让下一阶段开始。静态流水可让没有依赖的部分先做。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>B200 的四工作组配置到了这张 MI350X 就过不了驻留检查。迁移时可以复用各阶段之间的数据依赖，每个计算单元能同时放多少工作组则要按新设备验证。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/pytorch/helion/pull/5390" target="_blank" rel="noopener noreferrer">Helion AMD 静态流水合入与作者数据</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/pytorch/helion/pull/5390" target="_blank" rel="noopener noreferrer">Helion AMD 静态流水合入与作者数据</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="kfc-hbf-scheduler"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · AI 编译器与存储</span><span class="status">arXiv 预印本 · A100 校准与 HBF 模拟</span><span>12 月 11 日 · 公告批次</span></div>
+      <h2 id="kfc-hbf-scheduler">KFC 给封装内闪存排次序，先读完同一分区的权重再写</h2>
+    </header><div class="body-text"><p>如果模型权重和换出的 KV 缓存共用 GPU 封装内的闪存，在一个分区写入或擦除时，同一分区里的权重读取会被挡住。KFC 用一套内核调度语言写明哪些数据块何时搬、谁会读，由编译器分配循环缓冲区。发起内核时，调度器从运行时拿到页面分布，把能够换序、且会撞上写入的读取提前。同一分区里这次需要的权重都进了缓冲区，写入才能开始。</p><p>论文 12 月 9 日提交，作者在实体 A100 上校准 HBM 访问时间和工作组驻留等参数。闪存读写和擦除用模拟器评估。共享闪存分区、有擦除的 128 MiB 权重读取测试，仍保有至少 98.3% 的无写入读取吞吐。作者还模拟了在 H100 旁接六组堆叠闪存时，运行 MiniMax-M2.5 的推理服务。</p></div><dl class="definition"><dt>HBF</dt><dd>高带宽闪存。把多层 NAND 闪存放到 GPU 封装附近以扩大容量，靠多个独立分区并行读来提高带宽。单次访问和擦除仍比 HBM 的内存访问慢。</dd></dl><div class="insight"><strong>洞察点</strong><p>编译器知道内核还有哪些数据没读，运行时知道数据分别在哪个闪存分区。两边的信息合起来，才能把同一分区的读取提前，让写入和别处的读取重叠。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.15049v1" target="_blank" rel="noopener noreferrer">KFC 论文与读写隔离实验</a></div></div><p class="follow"><mark>下次看</mark><span>看 HBF 原型是否公开并发读写实测，并能否复现作者模拟中的读取吞吐和等待时间。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.15049v1" target="_blank" rel="noopener noreferrer">KFC 论文与读写隔离实验</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.15049v1/fig.final.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.15049v1/fig.final.png" alt="KFC 论文中在封装内安排 HBM 和 HBF 的读取与写入" decoding="async">
+      </a>
+      <figcaption>图 (a) 及 (b) 展示固定预取和读写冲突，图 (c) 展示循环暂存。右下的图 (d) 先读完这轮需要的 A 分区数据，再允许该分区写入。<span class="credit">KFC 预印本 Figure 1 · <a href="https://arxiv.org/html/2612.15049v1/fig.final.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article></section>
+  </main>
+</body>
+</html>
