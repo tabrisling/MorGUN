@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-14</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body); overflow-wrap: anywhere;
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-14">2026 年 12 月 14 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story spread" aria-labelledby="pytorch-fusible-store"><div class="story-copy">
+    <header>
+      <div class="meta"><span>AI 编译器 · PyTorch 与 Triton</span><span class="status">PyTorch 参考实现草案 · 未合入</span><span>12 月 13 日</span></div>
+      <h2 id="pytorch-fusible-store">PyTorch 试着把激活函数接进手写 Triton 内核</h2>
+    </header><div class="body-text"><p>手写 Triton 内核一般先把输出写入显存，下一道 PyTorch 算子再读回来。PyTorch 的参考实现草案让内核作者用 torch.library.fusible_store 交代写入值、位置、形状、步幅和小块大小。Inductor 可据此把符合条件的激活、其他逐元素处理和局部归约放进同一内核。原结果在融合区外仍被使用时，原来的写回会保留。</p><p>当前实现要求静态形状、原内核只有一个输出，并且只调用一次这个接口。逐元素处理须在同一位置读取与写回。若要融合归约，被归约的数据须连续，而且在每一种自动调优配置下都完整落在相应小块内。这份草案提供实现和测试。</p></div><dl class="definition"><dt>Inductor</dt><dd>PyTorch 的编译器后端。它可以把多道张量操作合成少量可执行内核，减少内核启动和数据搬运。</dd></dl><div class="insight"><strong>洞察点</strong><p>这个接口交代了下一道计算能就地读取哪些元素。归约一旦跨块，哪怕只有一种自动调优配置会遇到，当前实现也无法直接把它接进原内核。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/pytorch/pytorch/pull/209379" target="_blank" rel="noopener noreferrer">PyTorch 草案、测试与约束</a></div></div><p class="follow"><mark>下次看</mark><span>看草案何时给出融合前后的内核启动次数、中间张量读写量和同输入耗时。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/pytorch/pytorch/pull/209379" target="_blank" rel="noopener noreferrer">PyTorch 草案、测试与约束</a><a href="https://github.com/pytorch/rfcs/pull/95" target="_blank" rel="noopener noreferrer">RFC 设计讨论</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://raw.githubusercontent.com/jjvraw/rfcs/c001607fad33700af50d24a427f32445333ae4f7/RFC-0053-assets/reduction-layouts.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://raw.githubusercontent.com/jjvraw/rfcs/c001607fad33700af50d24a427f32445333ae4f7/RFC-0053-assets/reduction-layouts.svg" alt="PyTorch 用户 Triton 内核后处理的归约布局" decoding="async">
+      </a>
+      <figcaption>作者用布局示意说明，后继归约能否融合，取决于它要读的元素是否都在输出小块里。<span class="credit">PyTorch RFC 作者原图 · <a href="https://raw.githubusercontent.com/jjvraw/rfcs/c001607fad33700af50d24a427f32445333ae4f7/RFC-0053-assets/reduction-layouts.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="minimax-deepseek-plan"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界 · 编程 Agent 服务</span><span class="status">MiniMax 正式上线 · 供应商测量</span><span>12 月 13 日</span></div>
+      <h2 id="minimax-deepseek-plan">MiniMax 订阅加入 DeepSeek Flash，编程工具里可以选</h2>
+    </header><div class="body-text"><p>MiniMax 12 月 13 日宣布，把自部署的 DeepSeek-V4.1-Flash 加入 M Plan。各档订阅可以在 MiniMax Code 里选用它，支持兼容接口的工具也可以用订阅密钥接入。同日，MiniMax 团队成员 Ronny He 公布了一种分工，让 M4 负责规划与分派，Flash 处理能单独完成的子任务。</p><p>在 Ronny He 公开的这组厂商测题里，以单用 M4 为参照，M4 High 加 Flash 的按 token 计价成本低约 72%，均分从 0.700 到 0.688。图中列出样本数为 111，未披露可复算的任务清单和各自用量。</p></div><div class="insight"><strong>洞察点</strong><p>样例里，成本节省来自 Flash 分担了部分子任务。换成自己的编程任务时，可以用同一套验收标准比较两种跑法，再把失败重试消耗的 token 计入成本。</p><div class="sources" aria-label="洞察参照"><a href="https://api.fxtwitter.com/Ronny_MiniMax/status/2132028673817751833" target="_blank" rel="noopener noreferrer">团队成员公开原帖与图表</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.minimax.cn/m-plan" target="_blank" rel="noopener noreferrer">MiniMax 套餐与模型入口</a><a href="https://mp.weixin.qq.com/s/fKaKM2HxsXkFTxJJfubkvw" target="_blank" rel="noopener noreferrer">MiniMax 官方公告</a><a href="https://api.fxtwitter.com/Ronny_MiniMax/status/2132028673817751833" target="_blank" rel="noopener noreferrer">团队成员公开原帖与图表</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://pbs.twimg.com/media/HZZ8ueQa4AA-gAw.jpg?name=orig" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://pbs.twimg.com/media/HZZ8ueQa4AA-gAw.jpg?name=orig" alt="MiniMax 团队的组合方案成本和任务评分对照" decoding="async">
+      </a>
+      <figcaption>原图以 M4 单跑为基准。M4 High 加 Flash 的相对成本为 0.28，另一条规划配置和只用 Flash 的得分与成本在图中另列。<span class="credit">MiniMax 团队成员 Ronny He 公开发布 · <a href="https://pbs.twimg.com/media/HZZ8ueQa4AA-gAw.jpg?name=orig" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="gcc-cxx26-using-contracts">
+    <header>
+      <div class="meta"><span>传统工具链 · C++26</span><span class="status">GCC 主线 · 语义和诊断测试</span><span>12 月 13 日</span></div>
+      <h2 id="gcc-cxx26-using-contracts">GCC 落地 C++26 的 using 反射和强制合同检查</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Jakub Jelinek 给 GCC 主线合入两项 C++26 实现。一项调整 using 引入的名字怎样参与查找。在标准认定 using 可透明处理的场合，编译期反射运算符 ^^ 可以透过它取得原声明。在必须保留这层关系的场合，^^ 不能用同样的方式取得原声明，部分用法会被诊断。</p><p>另一项实现合同检查的显式控制 std::contracts::controls::enforced。它要求该处合同被检查，违反时采用终止求值语义。同一个函数的不同声明也必须对显式标注保持一致。上游提交包含名字查找、反射和诊断的测试。</p></div></div><dl class="definition"><dt>编译期反射</dt><dd>由正在编译的程序询问类型、成员或声明的信息。例如取得声明后，编译期代码可以进一步读取它的名字。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>对于用 ^^ 取得声明再做代码生成的库，编译器需要在名字查找还保留 using 引入关系时作判断。同一个名字能否透过 using 反射到原声明，取决于该处引入方式。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/gcc-mirror/gcc/commit/bc027446804b83cbee2765c900d8cd8f927c1a76" target="_blank" rel="noopener noreferrer">GCC 实现 P4466R2</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/gcc-mirror/gcc/commit/bc027446804b83cbee2765c900d8cd8f927c1a76" target="_blank" rel="noopener noreferrer">GCC 实现 P4466R2</a><a href="https://github.com/gcc-mirror/gcc/commit/1139693ea42a9a22a3d8520d27b74d4950613789" target="_blank" rel="noopener noreferrer">GCC 实现 P4451R2</a></div></div></div></article>
+<article class="story" aria-labelledby="vllm-ascend-minimax-c8">
+    <header>
+      <div class="meta"><span>推理运行时 · 昇腾</span><span class="status">vLLM-Ascend 主线 · 作者 A/B 实测</span><span>12 月 13 日</span></div>
+      <h2 id="vllm-ascend-minimax-c8">昇腾把 MiniMax 的缓存量化写回和索引筛选并入相邻算子</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>推理时，注意力会量化缓存数据、把它写入分散的槽位，再用索引挑选要读的条目。vLLM-Ascend 给 MiniMax-M3 的 C8 路径把量化与散写并进含 RMSNorm、RoPE 的 Triton 预处理，把 INT8 索引的 TopK 筛选并入稀疏注意力评分算子。</p><p>提交者公开了同机、同负载、采样温度为 0 的配对试验。48 并发稳态 60 秒里，吞吐从 953 提高到 1,209 token/s，生成结果一致。设备侧每步每个 rank 耗时从 69.77 降到 56.27 毫秒，量化和散写这段从 5.30 降到 0.62 毫秒，原来独立运行的索引筛选内核也从跟踪中消失。PR 未披露这组 A/B 的具体芯片、请求长度和完整部署参数。</p></div></div><dl class="definition"><dt>C8</dt><dd>这里指注意力缓存以 8 位表示，写入时需要同时保存量化比例，后续读出供推理用。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这组跟踪同时看到量化散写缩短和独立筛选内核消失。换输入形状后，先比较这两段在原路径中占用的时间，才有依据判断融合还有多少收益。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/vllm-project/vllm-ascend/pull/25420" target="_blank" rel="noopener noreferrer">vLLM-Ascend 合入与配对性能数据</a></div></div><p class="follow"><mark>下次看</mark><span>看项目是否公开可重复的完整 A/B 配置，以及不同提示词长度下的吞吐和逐步耗时。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/vllm-project/vllm-ascend/pull/25420" target="_blank" rel="noopener noreferrer">vLLM-Ascend 合入与配对性能数据</a></div></div></div></article>
+<article class="story spread" aria-labelledby="pyrua-robot-toy"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界幕后 · 具身 Agent</span><span class="status">北大团队公开原型 · 作者实物对照</span><span>12 月 11 日 · 预印本</span></div>
+      <h2 id="pyrua-robot-toy">找乌龟的机器人，举起汉堡玩偶就报了完成</h2>
+    </header><div class="body-text"><p>北京大学 DAGroup 的双臂机器人找玩具，第 4 次抓到一个汉堡玩偶，把它认成倒放的乌龟，随后报了完成。第 5 次，机械臂回撤时触发自碰撞保护，停了下来。团队给经过仿真训练的 PyRUA-Coder 提供实物平台的设备描述，让它写出短 Python 程序，机器人执行后再由传感器反馈结果。这台 Franka Research 3 双臂平台未用于模型训练。</p><p>作者在实物上把找玩具、按目标图叠四块积木各做十次，每次开始前由人复位，执行过程连续记录。以最终状态验收，两组分别成功八次和七次。成功找玩具的八次试验平均耗时 108.8 秒，统计的是整个任务。</p></div><div class="insight"><strong>洞察点</strong><p>第 4 次表明模型报完成时，手里仍可能是错的物体。用最终状态验收，同时把第 5 次的保护停机计入十次，才会把辨识与动作两类失败都留在成绩里。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.17172v1#S5.SS3" target="_blank" rel="noopener noreferrer">作者实物重复试验与图 11</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.17172v1#S5.SS3" target="_blank" rel="noopener noreferrer">作者实物重复试验与图 11</a><a href="https://dagroup-pku.github.io/PyRUA-Lean/coder/" target="_blank" rel="noopener noreferrer">作者项目页与未剪辑视频</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.17172v1/fig_search_trials.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.17172v1/fig_search_trials.png" alt="PyRUA-Coder 双臂机器人十次寻找玩具最后的场景" decoding="async">
+      </a>
+      <figcaption>论文列出十次实物试验的最后画面。看第 4、5 次，可以对照误认物体和碰撞保护两种失败。<span class="credit">PyRUA-Coder 技术报告 Figure 11 · <a href="https://arxiv.org/html/2612.17172v1/fig_search_trials.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="kvcc-cache-compiler"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 推理编译器</span><span class="status">KVCC 预印本 · 作者插件原型</span><span>12 月 12 日 · 公告批次</span></div>
+      <h2 id="kvcc-cache-compiler">KVCC 用一段短代码给两种推理引擎接入缓存算法</h2>
+    </header><div class="body-text"><p>设计缓存算法时，可以把 KV 缓存想成连续数组。实际的推理引擎还要在调度器、区块管理器和注意力内核间协调。KVCC 用一套接近 PyTorch 的小语言来描述保留、量化或重用哪些数据，编译生成执行计划。作者的插件在运行时接入 vLLM 和 SGLang，使用各自的引擎接口，原型实验没有修改引擎源码文件。</p><p>预印本于 12 月 10 日提交，作者在 H200 上评估了 14 种方法。TurboQuant 一例中，采用 KVCC 的算法描述为 17 行，复用了已有的基础操作。对照的手写 vLLM 集成分布在 11 个文件，共 3,713 行。17 行的口径不含编译器和插件本身。论文以每个引擎版本的完整 KV 缓存为本组吞吐基线。</p></div><dl class="definition"><dt>KV 缓存</dt><dd>模型保存先前 token 的注意力键和值，生成下一词时不用重算。引擎通常把缓存切成页，便于多请求共享显存。</dd></dl><div class="insight"><strong>洞察点</strong><p>TurboQuant 的 17 行算法描述依赖可复用的区块和注意力操作。这样能缩小每种新算法需要重写的部分，引擎升级时仍要验证插件所接的接口。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.16243v1" target="_blank" rel="noopener noreferrer">KVCC 论文与 §5 的 H200 对照</a></div></div><p class="follow"><mark>下次看</mark><span>看作者能否发布可复现的插件与基准，并给出一次 vLLM 或 SGLang 升级的适配改动。</span></p><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.16243v1" target="_blank" rel="noopener noreferrer">KVCC 论文与 §5 的 H200 对照</a><a href="https://arxiv.org/abs/2612.16243" target="_blank" rel="noopener noreferrer">首发版本</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.16243v1/fig-intro-comparison.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.16243v1/fig-intro-comparison.png" alt="KV 优化直接修改引擎与经 KVCC 插件接入的两条路径" decoding="async">
+      </a>
+      <figcaption>作者比较算法直接深入引擎各模块，与先编译成计划、交给多个引擎插件执行的区别。<span class="credit">Huang 等，KVCC Figure 1（CC BY 4.0） · <a href="https://arxiv.org/html/2612.16243v1/fig-intro-comparison.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="verl-veomni-shards">
+    <header>
+      <div class="meta"><span>训练框架 · 训练与采样通信</span><span class="status">verl 主线 · 提交者八卡验证</span><span>12 月 14 日</span></div>
+      <h2 id="verl-veomni-shards">verl 查齐每个采样进程的权重归属，再按需同步</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>强化学习更新模型后，训练端要给负责采样的推理进程送权重。VeOmni 按多个维度切专家参数时，一个进程可能需要几段不连续的数据。verl 给传输计划补上多段分片，同时修正 vLLM 权重归属查询。原先只保留首个数据并行实例的回包，现在会按进程顺序汇总全部回包。原来缺少归属信息时，发送端会按需要整份参数处理。</p><p>提交者在 8 张 H20 上跑 Qwen3.5-35B-A3B，四张训练、四张采样。VeOmni 0.1.12、vLLM 0.34.0 的 TP1/DP4/EP4 采样配置中，报告只对比了修正归属查询前后的效果。可用回包从一个变为四个，按提交者的 GB/T 口径，搬运量从 66.96 降到 20.88，约为原量的三成。3,624 个张量逐位一致，贪心生成也一致。</p></div></div><dl class="definition"><dt>专家并行（EP）</dt><dd>把混合专家模型的不同专家放在不同设备。各进程需要的权重不同，发送前得知道专家实际怎么切。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>四个采样实例的回包收齐后，训练端更少触发整份发送。搬运量降到约三成，配合张量逐位结果，给出了这套采样布局按需传输的正确性和流量证据。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/verl-project/verl/pull/9209" target="_blank" rel="noopener noreferrer">verl 主线合入、张量核验与搬运对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/verl-project/verl/pull/9209" target="_blank" rel="noopener noreferrer">verl 主线合入、张量核验与搬运对照</a></div></div></div></article>
+<article class="story spread" aria-labelledby="gaisler-gr765-gcc"><div class="story-copy">
+    <header>
+      <div class="meta"><span>传统工具链 · 航天处理器</span><span class="status">GCC 主线 · 厂商芯片开发中</span><span>12 月 13 日</span></div>
+      <h2 id="gaisler-gr765-gcc">一块芯片上电可选 SPARC 或 RISC-V，GCC 补齐其中一套排程</h2>
+    </header><div class="body-text"><p>Frontgrade Gaisler 的 GR765 芯片可用上电引脚选择八核 LEON5FT SPARC V8 或八核 NOEL-V RV64。GCC 在 RISC-V 后端加入 -mcpu=gaisler-gr765 与 -mtune=gaisler-gr765，写入用户态 ISA 扩展和流水线约束。</p><p>按这次加入的调度模型，部分指令可以成对发射，同一对至多允许一条访存。补丁覆盖 RISC-V 配置，厂商仍把芯片列为开发中。上游提交没有板上性能数字。</p></div><dl class="definition"><dt>指令调度</dt><dd>编译器在不改变依赖关系的前提下安排指令顺序，减少彼此等待，同时尽量用满能并行工作的执行单元。</dd></dl><div class="insight"><strong>洞察点</strong><p>同一对至多一条访存，意味着两次独立加载也不能靠双发射一起走。调度器可以据此寻找无依赖的非访存指令与其中一次加载配对。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/gcc-mirror/gcc/commit/1a7d04ec5e304b89a05cb324f8596b47538a06e8" target="_blank" rel="noopener noreferrer">GCC CPU 与调度模型合入</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/gcc-mirror/gcc/commit/1a7d04ec5e304b89a05cb324f8596b47538a06e8" target="_blank" rel="noopener noreferrer">GCC CPU 与调度模型合入</a><a href="https://www.gaisler.com/products/gr765" target="_blank" rel="noopener noreferrer">Frontgrade Gaisler 芯片说明</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://cdn.prod.website-files.com/66840e2a4ca44c00d2b577c6/69f8aadf7f253f6ef7b9c3bb_GR765_chip%20concept%20drawing_20250319_lightblue%20%281%29.avif" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://cdn.prod.website-files.com/66840e2a4ca44c00d2b577c6/69f8aadf7f253f6ef7b9c3bb_GR765_chip%20concept%20drawing_20250319_lightblue%20%281%29.avif" alt="Frontgrade Gaisler GR765 芯片外观概念图" decoding="async">
+      </a>
+      <figcaption>厂商发布的概念图。芯片上电选择一个八核配置，本次 GCC 接入的是 RV64 一侧。<span class="credit">Frontgrade Gaisler 产品页 · <a href="https://cdn.prod.website-files.com/66840e2a4ca44c00d2b577c6/69f8aadf7f253f6ef7b9c3bb_GR765_chip%20concept%20drawing_20250319_lightblue%20%281%29.avif" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="slm-local-interpreter"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 端云 Agent</span><span class="status">NeurIPS SLM-Agents 工作坊 · AppWorld 实验</span><span>12 月 13 日 · 巴黎</span></div>
+      <h2 id="slm-local-interpreter">云端大模型写程序，端侧小模型读运行时资料</h2>
+    </header><div class="body-text"><p>一个 Agent 要查个人资料时，可以先由云端模型写出调用接口的程序。KAUST 和卢布尔雅那大学团队让程序执行到需要理解某段内容时，调用本机小模型回答一个具体问题，再取回指定类型的值。用户请求会发给云端，失败时还可能回传异常栈用于重试。</p><p>论文于 UTC 10 月 9 日提交 arXiv，报告列入 12 月 13 日 NeurIPS 巴黎 SLM-Agents 工作坊议程。AppWorld 实验使用 Qwen3.5-9B 作为本机模型。对比只让云端生成代码，三种云端底座在两类测试的六组成功率中提高 2.2 到 14.9 个百分点。Qwen3.6-27B 做云端规划时，普通任务的成功率从 45.8% 提到 60.7%。这些数字来自 AppWorld 任务，论文没有报告手机真机的资源占用或响应速度。</p></div><dl class="definition"><dt>小语言模型（SLM）</dt><dd>参数量相对较少的语言模型。这里的 9B 模型只在程序遇到需要解释的信息时接手，输出再交回程序。</dd></dl><div class="insight"><strong>洞察点</strong><p>程序能提前写清要调哪些接口，接口返回的资料却要等执行时才能解释。本机模型只接这个局部问题，AppWorld 的对照显示这样的分工可以改善任务成功率。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2610.14209v1" target="_blank" rel="noopener noreferrer">端云调用链与 AppWorld 对照</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2610.14209v1" target="_blank" rel="noopener noreferrer">端云调用链与 AppWorld 对照</a><a href="https://slmw2026.github.io/" target="_blank" rel="noopener noreferrer">NeurIPS 工作坊议程</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2610.14209v1/local_tokens_vs_accuracy.svg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2610.14209v1/local_tokens_vs_accuracy.svg" alt="端云 Agent 在本地生成开销与任务成功率之间的对照" decoding="async">
+      </a>
+      <figcaption>端云组用 Qwen-122B 规划。图中是普通任务的 token 用量和成功率，纯云端 ReAct 的点以云端 token 数作参照。<span class="credit">Radovič 等论文原图 · <a href="https://arxiv.org/html/2610.14209v1/local_tokens_vs_accuracy.svg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="omni-magenta-rt3"><div class="story-copy">
+    <header>
+      <div class="meta"><span>推理运行时 · 实时音乐</span><span class="status">vLLM-Omni 主线 · 作者回环测试</span><span>12 月 14 日</span></div>
+      <h2 id="omni-magenta-rt3">实时伴奏接入 vLLM-Omni，八路慢帧超过 40 毫秒</h2>
+    </header><div class="body-text"><p>Magenta RT 3 可以根据输入的音频生成伴奏。vLLM-Omni 合入相应的流式服务路径，客户端和服务端用 40 毫秒一帧传送 48 kHz 立体声音频。</p><p>作者用单张 RTX PRO 6000 Blackwell Server Edition 96 GB 以 FP32 做本地回环，默认配置四路会话的 p95 帧时延约 33.6 毫秒。作者显式调高并发及批处理上限并配置 CUDA Graph 批大小后，八路的 p95 约 69.5 毫秒。作者还用采集到的帧到达记录离线模拟播出，加入 40 毫秒缓冲后，这两批记录的模拟均无卡顿。</p></div><dl class="definition"><dt>播出缓冲</dt><dd>客户端先攒一段声音再播放，让到达时间略有波动的音频还能连续播出。</dd></dl><div class="insight"><strong>洞察点</strong><p>八路会话的 p95 超过 40 毫秒发送间隔，说明有些帧到得较晚。缓冲在这次回放里吸收了波动，实际演奏还要一起量从输入到听见的延迟，以及网络波动时的断音。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/vllm-project/vllm-omni/pull/12178" target="_blank" rel="noopener noreferrer">vLLM-Omni 合入和回环配置</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/vllm-project/vllm-omni/pull/12178" target="_blank" rel="noopener noreferrer">vLLM-Omni 合入和回环配置</a><a href="https://magenta.withgoogle.com/magenta-realtime-3" target="_blank" rel="noopener noreferrer">Google Magenta 实时音乐项目</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://magenta.withgoogle.com/assets/magenta_realtime_3/hero-thumbnail.jpg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://magenta.withgoogle.com/assets/magenta_realtime_3/hero-thumbnail.jpg" alt="Magenta RealTime 3 官方项目封面" decoding="async">
+      </a>
+      <figcaption>Magenta 项目演示即时生成音乐。正文的会话和帧时延来自 vLLM-Omni 作者的单卡回环。<span class="credit">Google Magenta 项目封面 · <a href="https://magenta.withgoogle.com/assets/magenta_realtime_3/hero-thumbnail.jpg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article></section>
+  </main>
+</body>
+</html>
