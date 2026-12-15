@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>编译器与 AI 基础设施日报 · 2026-12-15</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f5ef;
+  --ink: #172528;
+  --body: #2a393d;
+  --secondary: #526365;
+  --accent: #195881;
+  --accent-soft: #e1ecf2;
+  --rule: #c7d1cd;
+  --strong-rule: #526e6a;
+  --image-surface: #fff;
+  --insight-surface: #e9efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b1d;
+    --ink: #edf3ee;
+    --body: #d7e0dd;
+    --secondary: #a4b6b6;
+    --accent: #94caf3;
+    --accent-soft: #243745;
+    --rule: #3c4d4d;
+    --strong-rule: #859f9c;
+    --insight-surface: #202d2c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--body); overflow-wrap: anywhere;
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+h1, h2 { color: var(--ink); line-height: 1.24; }
+.issue { max-width: 1110px; margin: auto; padding: clamp(18px, 4vw, 52px); }
+.masthead { border-top: 5px solid var(--ink); border-bottom: 1px solid var(--strong-rule);
+  padding: clamp(16px, 3vw, 34px) 0 clamp(20px, 3.8vw, 44px); }
+.masthead h1 { font: 700 clamp(27px, 5.2vw, 57px)/1.19 "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  letter-spacing: -.035em; margin-top: .38rem; }
+.date { color: var(--secondary); font-size: .84rem; font-weight: 600; letter-spacing: .12em; }
+.story { border-bottom: 1px solid var(--rule); padding: clamp(24px, 4vw, 47px) 0; scroll-margin-top: 2rem; }
+.story:last-child { border-bottom: 0; }
+.meta { display: flex; gap: .38rem .68rem; flex-wrap: wrap; color: var(--secondary);
+  font-size: .79rem; font-weight: 600; line-height: 1.5; }
+.meta > span:first-child { color: var(--accent); }
+.meta .status { border-inline-start: 1px solid var(--rule); padding-inline-start: .64rem; }
+.story h2 { font-weight: 660; font-size: clamp(21px, 2.8vw, 30px); margin: .47rem 0 .74rem;
+  letter-spacing: -.021em; text-wrap: balance; overflow-wrap: anywhere; }
+.story:first-child h2 { font-size: clamp(25px, 3.7vw, 38px); }
+.spread { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(22px, 4vw, 51px); }
+.spread.reverse figure { grid-column: 1; grid-row: 1; }
+.spread.reverse .story-copy { grid-column: 2; grid-row: 1; }
+.brief { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "body term" "tail term";
+  column-gap: clamp(20px, 5vw, 62px); align-items: start; }
+.brief.no-definition { grid-template-areas: "body" "tail"; grid-template-columns: minmax(0, 720px); }
+.brief-body { grid-area: body; }
+.brief-tail { grid-area: tail; }
+.brief .definition { grid-area: term; }
+.body-text p + p { margin-top: .5rem; }
+.definition { border-inline-start: 1px solid var(--rule); padding-inline-start: .85rem;
+  color: var(--secondary); font-size: .9rem; }
+.definition dt { color: var(--accent); font-weight: 650; margin-bottom: .12rem; }
+.spread .definition { margin-top: .85rem; }
+.insight { margin-top: .9rem; padding: .75rem .85rem .77rem; background: var(--insight-surface);
+  border-inline-start: 2px solid var(--strong-rule); font-size: .93rem; line-height: 1.62; }
+.insight strong { display: block; color: var(--accent); margin-bottom: .16rem; }
+.insight .sources { margin-top: .35rem; }
+.sources { margin-top: .68rem; font-size: .85rem; display: flex; gap: .12rem .95rem; flex-wrap: wrap; }
+a { color: var(--accent); text-underline-offset: .19em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+.figure-link { display: block; background: var(--image-surface); }
+img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .83rem; color: var(--secondary); margin-top: .54rem; line-height: 1.58; }
+.credit { display: block; margin-top: .25rem; }
+.follow { display: flex; align-items: baseline; gap: .58rem; margin-top: .76rem; font-size: .94rem; }
+.follow mark { color: var(--accent); background: var(--accent-soft); flex-shrink: 0;
+  padding: .04rem .4rem; border-radius: .26rem; font-size: .82rem; font-weight: 650; }
+@media (max-width: 690px) {
+  .spread, .brief { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .spread.reverse .story-copy, .spread.reverse figure { grid-column: auto; grid-row: auto; }
+  .brief { grid-template-areas: "body" "term" "tail"; gap: .8rem; }
+  .brief .insight { margin-top: 0; }
+  .issue { padding: 19px; }
+  body { line-height: 1.68; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #000; --body: #222;
+    --secondary: #333; --rule: #bbb; --accent: #165177; --accent-soft: #e1ecf2; }
+  .issue { padding: 0; }
+  .story { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="issue">
+    <header class="masthead">
+      <p class="date"><time datetime="2026-12-15">2026 年 12 月 15 日</time> · 北京时间</p>
+      <h1>编译器与 AI 基础设施日报</h1>
+    </header>
+    <section aria-label="本期报道"><article class="story spread" aria-labelledby="deepseek-flash-1214"><div class="story-copy">
+    <header>
+      <div class="meta"><span>AI 业界 · 模型与算力</span><span class="status">模型上线 · 权重公开</span><span>12 月 14 日</span></div>
+      <h2 id="deepseek-flash-1214">DeepSeek 更新 V4.1 Flash，把昇腾算子开发列进内部评测</h2>
+    </header><div class="body-text"><p>DeepSeek 把网页、App 和 API 更新到 V4.1-Flash-1214，沿用原来的 API 调用方式，并开放权重。发布方用 DeepSWE v1.1 和 Terminal-Bench 4.1 对比任务成绩和实际用时，把部分用时改善归因于并行工具调用。例如，两个互不依赖的查询可以同时发出，等待时间便能重叠。</p><p>中文公告称 NVIDIA GPU 和昇腾 950DT 共同参与了训练，未给出两类硬件的分工。团队还新增两套内部评测，一套测模型处理自身训练和推理基础设施任务的能力，另一套测能否为 950DT 写复杂算子。图右侧的算子评测中，两代 Flash 的单次尝试通过率（Pass@1）从 50.0% 升至 65.3%，测试细节尚未完整公布。</p></div><dl class="definition"><dt>实际用时</dt><dd>从发起任务到收到结果经过的时钟时间，包含工具等待。输出 token 数接近的两个任务，实际用时也可能不同。</dd></dl><div class="insight"><strong>洞察点</strong><p>单列 950DT 算子开发后，模型在特定硬件上的代码能力有了专门的考题。编译通过、结果正确和跑得快是三道关，跟踪这项能力要看评测怎样分别验证它们。</p><div class="sources" aria-label="洞察参照"><a href="https://api-docs.deepseek.com/zh-cn/news/news261214/" target="_blank" rel="noopener noreferrer">DeepSeek 中文发布与评测说明</a></div></div><p class="follow"><mark>下次看</mark><span>看昇腾算子评测是否公布题目、精度要求和同硬件性能基线。</span></p><div class="sources" aria-label="一手来源"><a href="https://api-docs.deepseek.com/zh-cn/news/news261214/" target="_blank" rel="noopener noreferrer">DeepSeek 中文发布与评测说明</a><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener noreferrer">开放权重与模型卡</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://api-docs.deepseek.com/img/v4.1_261214_rsi_bench_en.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://api-docs.deepseek.com/img/v4.1_261214_rsi_bench_en.png" alt="DeepSeek 自测训练基础设施与昇腾算子开发能力" decoding="async">
+      </a>
+      <figcaption>左为基础设施内部评测，右为昇腾 950DT 算子内部评测。右图两代 Flash 的 Pass@1 分别为 50.0% 和 65.3%。<span class="credit">DeepSeek 发布原图 · <a href="https://api-docs.deepseek.com/img/v4.1_261214_rsi_bench_en.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread reverse" aria-labelledby="openassembler"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · 从模型到机器码</span><span class="status">arXiv 预印本 · 公开实现与 A100 作者实测</span><span>12 月 11 日提交</span></div>
+      <h2 id="openassembler">OpenAssembler 直出 A100 机器码，同源矩阵算子仍由 ptxas 领先</h2>
+    </header><div class="body-text"><p>OpenAssembler 为 A100 的 SM80 生成 SASS 指令，再写入由 NVIDIA 汇编器 ptxas 预先制备的 cubin 容器。作者在同一 A100 40GB 测试实例上，以 TorchInductor/Triton 为对照。用 FP32 且关闭 TF32 的设置，对五个模型仓库中通过校验的 20 项配置计数，19 项整模型任务更快，因果解码器推理略慢。</p><p>作者又将同源代码的 42 个前向和 34 个反向 Tensor GEMM 合约分别交给两条代码生成路径，所测每一项都是 ptxas 更快。整模型实验还包含 CUDA Graph 回放、适配更多形状的内核等优化，两组测量覆盖的范围不同。</p></div><dl class="definition"><dt>SASS、cubin</dt><dd>SASS 对应 NVIDIA GPU 的机器指令。cubin 是装载设备二进制代码和相关元数据的容器。</dd></dl><div class="insight"><strong>洞察点</strong><p>整模型对照同时换了执行调度和内核，单内核测量给出的排序正好相反。要看机器码生成贡献了多少，得固定图执行方式，只交换内核实现。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.18701v1" target="_blank" rel="noopener noreferrer">OpenAssembler 论文、整模型及同来源 GEMM 测试</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.18701v1" target="_blank" rel="noopener noreferrer">OpenAssembler 论文、整模型及同来源 GEMM 测试</a><a href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">作者开源实现</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.18701v1/figures/OA_arch1.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.18701v1/figures/OA_arch1.png" alt="OpenAssembler 的内核输入、代码生成和二进制执行路径" decoding="async">
+      </a>
+      <figcaption>多种输入汇入 PTX。OpenAssembler 做指令选择、寄存器分配和调度，再把 A100 机器指令写入由 ptxas 预制的容器。<span class="credit">OpenAssembler 论文原图 · <a href="https://arxiv.org/html/2612.18701v1/figures/OA_arch1.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story spread" aria-labelledby="vramshare-mixed-gpu"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界短篇 · 家用 GPU</span><span class="status">社区项目 · 一台机器的作者实测</span><span>12 月 14 日 · 报道</span></div>
+      <h2 id="vramshare-mixed-gpu">一台 PC 混插 Radeon 和 RTX，作者让两张显卡试着直传</h2>
+    </header><div class="body-text"><p>开发者 Kamil Skowron 在同一台 Linux PC 里装上 GeForce RTX 3080 和 Radeon RX 6800 XT。VRAMShare 借 Linux 的 DMA-BUF 接口共享缓冲区，使这套配置能试用 PCIe 直传，省去经过系统内存中转的一步。</p><p>12 月 14 日的报道跟进了此前已公开的实验。作者在双 PCIe 3.0 x4 的机器上，用加过补丁的 llama.cpp 跑 27B 模型。双向直传比经系统内存中转的原版张量并行提示处理快 14–22%，生成快 2–4%。同一机器的训练实验中，AMD 到 NVIDIA 单向直传、反向仍经系统内存的配置用时 71 毫秒，双向直传用时 94 毫秒。</p></div><dl class="definition"><dt>DMA-BUF</dt><dd>Linux 中让不同驱动共享一个缓冲区的机制。项目还要依靠驱动、PCIe 连接和系统拓扑，设备才能实际访问对方的缓冲区。</dd></dl><div class="insight"><strong>洞察点</strong><p>这台机器的训练实验中，单向直传比双向更快。混插卡时，每个方向都值得单测，再按应用真正的读写方向挑传输路线。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/Cinderella-Man/vramshare/blob/main/docs/amd.md" target="_blank" rel="noopener noreferrer">VRAMShare 作者实现与测试记录</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/Cinderella-Man/vramshare/blob/main/docs/amd.md" target="_blank" rel="noopener noreferrer">VRAMShare 作者实现与测试记录</a><a href="https://www.tomshardware.com/pc-components/gpus/devs-open-source-program-lets-nvidia-and-amd-gpus-share-vram-directly-in-one-pc-rtx-3080-and-radeon-rx-6800-xt-train-an-ai-model-20-percent-faster-by-skipping-system-ram-using-vramshare" target="_blank" rel="noopener noreferrer">12 月 14 日报道与作者现场照片</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://cdn.mos.cms.futurecdn.net/oM9Jj2kw8SvGYqP9PaaMsZ.jpg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://cdn.mos.cms.futurecdn.net/oM9Jj2kw8SvGYqP9PaaMsZ.jpg" alt="Kamil Skowron 的测试机内安装了 AMD 和 NVIDIA 显卡" decoding="async">
+      </a>
+      <figcaption>作者公开的测试机照片，Radeon 在上，下方是 Zotac 的 NVIDIA 卡。<span class="credit">Kamil Skowron，经 Tom’s Hardware 转载 · <a href="https://cdn.mos.cms.futurecdn.net/oM9Jj2kw8SvGYqP9PaaMsZ.jpg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="kcert-mlir">
+    <header>
+      <div class="meta"><span>论文 · MLIR 与 Agent</span><span class="status">arXiv 预印本 · 形式证明与 GPU 实验</span><span>12 月 11 日提交</span></div>
+      <h2 id="kcert-mlir">KCert 先证明 MLIR 优化规则，再让 Agent 搜索内核</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>Agent 找 GPU 内核优化时，跑过几组输入也可能漏掉浮点误差、越界或线程竞争。KCert 用 Rocq 为 MLIR 优化规则建立证明。Agent 拿到参考内核、输入约束和误差要求后，依次提出改法，由编译器检查每一步的应用前提。例如打算把 8 次窄读取合成一次宽读取时，要先确认地址对齐。</p><p>论文报告 96 项已证明的优化。语义模型覆盖线程交错、屏障、共享内存和数值舍入，保证适用于符合约束的输入。证明针对 MLIR 到 MLIR 的变换，下游优化器、LLVM、ptxas、驱动和硬件行为属于它的信任前提。合法的内核方案是否更快仍由真机测量。</p></div></div><dl class="definition"><dt>Rocq</dt><dd>可以机器检查证明的工具。这里先证明变换规则，反复用同一规则时只检查当前内核是否符合规则的条件。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>宽读取的地址对齐由编译器检查，搜索系统只需在合格方案中找快的。推广到新的 GPU 指令，还要先把指令行为纳入证明所依赖的硬件模型。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.18795v1" target="_blank" rel="noopener noreferrer">KCert 论文的证明边界与向量加载示例</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.18795v1" target="_blank" rel="noopener noreferrer">KCert 论文的证明边界与向量加载示例</a><a href="https://arxiv.org/abs/2612.18795" target="_blank" rel="noopener noreferrer">首发记录</a></div></div></div></article>
+<article class="story" aria-labelledby="megatron-persistent-graphs">
+    <header>
+      <div class="meta"><span>训练框架 · Megatron-LM</span><span class="status">两份草案 · 作者单机 4 GPU</span><span>12 月 14 日 · 上游</span></div>
+      <h2 id="megatron-persistent-graphs">Megatron-LM 试着把 CUDA Graph 存到磁盘，让同配置任务重启后复用</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>训练重启后，框架读回模型检查点，通常还要重新预热和录制 GPU 执行图。Megatron-LM 两份草案尝试为全迭代 CUDA Graph 保存档案，同配置的新进程可以重建设备指针、随机数状态和通信绑定。优化器步骤仍在图外。</p><p>作者在单机 4 张 GB300 上用 NeMo 26.08.01、PyTorch 2.13、CUDA 13.3 和 NCCL 2.30.5 对照原生录制、保存和严格加载，三种路径的 10 步损失逐位相同。严格加载时四个进程都跳过了预热和重新录图。另测了含 dropout 的检查点恢复，部分专家通信和对称内存路径暂未纳入持久化。</p></div></div><dl class="definition"><dt>CUDA Graph</dt><dd>把多步 GPU 工作及依赖记录成一张图，后续反复提交。让图跨进程复用还得重新关联本次运行的地址和通信对象。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>这四张卡在严格加载时跳过了预热和录图。要算实际省下的启动时间，可在相同训练配置下对照原流程与读档、绑定、首次执行的分项耗时。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/NVIDIA/Megatron-LM/pull/10554" target="_blank" rel="noopener noreferrer">Megatron-LM 运行时草案</a></div></div><p class="follow"><mark>下次看</mark><span>看同配置重启的首次迭代耗时分解，以及多节点通信配置上的恢复测试。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/NVIDIA/Megatron-LM/pull/10554" target="_blank" rel="noopener noreferrer">Megatron-LM 运行时草案</a><a href="https://github.com/NVIDIA/Megatron-LM/pull/10555" target="_blank" rel="noopener noreferrer">训练接入与验证记录</a></div></div></div></article>
+<article class="story spread reverse" aria-labelledby="toolvisor"><div class="story-copy">
+    <header>
+      <div class="meta"><span>论文 · Agent 与工具运行时</span><span class="status">arXiv 预印本 · Copilot Tuning 已部署</span><span>12 月 10 日提交</span></div>
+      <h2 id="toolvisor">微软 ToolVisor 让 Agent 先试写日历，再提交选中的方案</h2>
+    </header><div class="body-text"><p>Agent 比较几个会议安排时，下一次查询应能看到同一方案里刚试建的日历项，其他人也不必收到试验通知。ToolVisor 把试写放进会话的私有记录，读取实时结果时合入该方案的改动，获批的方案才按顺序执行真实写入。</p><p>微软报告 Copilot Tuning 的一个租户在 11 月有约 1,228 万次虚拟化工具调用。作者另在 600 道 AutomationBench 任务上对比两种树搜索，每次写入即提交的基线 pass@1 为 48.6%，允许先试写的方案为 77.0%。部分搜索接口没有暴露完整规则，无法精确重建试写后的搜索结果。</p></div><dl class="definition"><dt>树搜索</dt><dd>把后续动作看成多条路线，先比较部分路线的结果，再决定哪一条应当真正执行。</dd></dl><div class="insight"><strong>洞察点</strong><p>选方案以前，随后的读操作要能看见这条路线已经试写的内容。有些搜索接口缺少足够信息来还原结果，这会直接限制哪些路线可以可靠地比较。</p><div class="sources" aria-label="洞察参照"><a href="https://arxiv.org/html/2612.17637v1" target="_blank" rel="noopener noreferrer">ToolVisor 原论文的工作原理和评测</a></div></div><div class="sources" aria-label="一手来源"><a href="https://arxiv.org/html/2612.17637v1" target="_blank" rel="noopener noreferrer">ToolVisor 原论文的工作原理和评测</a><a href="https://arxiv.org/abs/2612.17637" target="_blank" rel="noopener noreferrer">首次提交记录</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://arxiv.org/html/2612.17637v1/ToolVisor-Architecture.png" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://arxiv.org/html/2612.17637v1/ToolVisor-Architecture.png" alt="ToolVisor 的试写、读取与正式提交三个阶段" decoding="async">
+      </a>
+      <figcaption>处理器把试写存到会话中，读取时合入这些改动，提交端再按顺序执行真实写入。<span class="credit">Nath 等，论文图 1（CC BY-NC-ND 4.0） · <a href="https://arxiv.org/html/2612.17637v1/ToolVisor-Architecture.png" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article>
+<article class="story" aria-labelledby="tla-core-slots">
+    <header>
+      <div class="meta"><span>AI 编译器 · 昇腾调度</span><span class="status">Triton Ascend 草案 · 前端测试与组合验证</span><span>12 月 14 日</span></div>
+      <h2 id="tla-core-slots">Triton Ascend 草案让 Cube 和 Vector 各自排流水、选缓冲槽</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>此前跟踪的 TLA FlashMLA 补丁栈处理的是 Cube 与 Vector 怎么跨核传数据。这次前端草案让各核作用域按源码顺序发射工作，同一阶段号可以重复。算子作者可以声明几个实际的片上缓冲槽，再用子视图选本次使用的槽位，发射顺序和内存位置因而可以分开设定。</p><p>进入这种流水模式后，常规自动插同步会停用，需要显式同步或兼容的后端同步 pass。作者报告单份前端改动通过 65 个主机端用例，Ascend 950PR 的动态循环拷贝与 FlashMLA 参考检查使用了前后端组合补丁。</p></div></div><dl class="definition"><dt>Cube 与 Vector</dt><dd>昇腾上侧重矩阵乘法和向量运算的处理单元。把流水按核分开时，仍要保证跨核读写按正确顺序发生。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>把发射顺序和槽位都交给内核作者，可以先做已经有数据的步骤。自动插同步停用后，得逐个检查每处槽位是否等到上一轮用完才被覆盖。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/triton-lang/triton-ascend/pull/3890" target="_blank" rel="noopener noreferrer">Triton Ascend 草案、代码示例与验证范围</a></div></div><p class="follow"><mark>下次看</mark><span>看后端同步配套能否补上重复阶段、动态循环和尾部排空的上游真机用例。</span></p><div class="sources" aria-label="一手来源"><a href="https://github.com/triton-lang/triton-ascend/pull/3890" target="_blank" rel="noopener noreferrer">Triton Ascend 草案、代码示例与验证范围</a></div></div></div></article>
+<article class="story" aria-labelledby="dynamo-tilert">
+    <header>
+      <div class="meta"><span>推理运行时 · 分离式服务</span><span class="status">Dynamo 主线 · 实验接入，尚未打包</span><span>12 月 14 日 · 上游</span></div>
+      <h2 id="dynamo-tilert">Dynamo 把 vLLM 预填充和 TileRT 解码接成一个实验 worker</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>NVIDIA Dynamo 把一套 vLLM 预填充和 TileRT 0.1.8 解码配成一个实验工作单元。TileRT 要求预填充请求先带上解码端地址，供 vLLM 直接推送提示词的 KV 缓存。现有 Dynamo 路由先选预填充端，固定配对使它能提前交代缓存要送到哪里。</p><p>主线合入的样例一次服务一个请求，CI 用模拟引擎验证交接与取消清理，暂未打包到发布镜像或 wheel。后续计划是让 TileRT 实现 OpenEngine 接口，统一生成、取消、健康检查、负载以及两阶段的交接。</p></div></div><dl class="definition"><dt>预填充与解码</dt><dd>预填充一次处理提示词并生成 KV 缓存，解码用缓存逐词生成。两段分开部署时，要把缓存交到合适的解码服务。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>固定配对解决了预填充前必须知道缓存接收地址的问题。如果以后按负载分别选两种服务，还得约定什么时候选接收方、取消时由谁回收缓存。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/ai-dynamo/dynamo/pull/18966" target="_blank" rel="noopener noreferrer">Dynamo 合入与生命周期说明</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/ai-dynamo/dynamo/pull/18966" target="_blank" rel="noopener noreferrer">Dynamo 合入与生命周期说明</a><a href="https://github.com/tile-ai/TileRT/releases" target="_blank" rel="noopener noreferrer">TileRT 项目</a></div></div></div></article>
+<article class="story" aria-labelledby="clang-xsfmm-abi">
+    <header>
+      <div class="meta"><span>传统工具链 · RISC-V 后端</span><span class="status">LLVM 主线 · 前端和后端测试</span><span>12 月 14 日</span></div>
+      <h2 id="clang-xsfmm-abi">Clang 让 RISC-V 函数类型交代 SiFive 矩阵状态怎么用</h2>
+    </header><div class="brief"><div class="brief-body"><div class="body-text"><p>调用函数时，编译器要知道哪些寄存器值需要跨调用保留。SiFive 的 RISC-V 矩阵扩展 XSfmm 也引入了这种状态。Clang 重合入五类函数类型属性，由声明说明函数会读取、写入、读写、保留或新建矩阵状态。前端检查这一约定，并把相应信息传至 RISC-V 后端。</p><p>重合入把属性检查限于 RISC-V，用已有的函数类型附加位保存状态，检查时也避免了复制完整的函数原型扩展信息。当前证据来自 LLVM 主线及其测试。</p></div></div><dl class="definition"><dt>ABI</dt><dd>不同代码模块互相调用时要遵守的二进制约定，例如参数放哪、调用回来哪些状态需要保留。</dd></dl><div class="brief-tail"><div class="insight"><strong>洞察点</strong><p>函数类型上的约定告诉调用方，一次调用前后能否继续使用当前矩阵状态。把检查限定在 RISC-V，也把架构专用工作留在实际使用这套约定的目标上。</p><div class="sources" aria-label="洞察参照"><a href="https://github.com/llvm/llvm-project/pull/241642" target="_blank" rel="noopener noreferrer">Clang 重合入与验证记录</a></div></div><div class="sources" aria-label="一手来源"><a href="https://github.com/llvm/llvm-project/pull/241642" target="_blank" rel="noopener noreferrer">Clang 重合入与验证记录</a><a href="https://github.com/llvm/llvm-project/pull/206260" target="_blank" rel="noopener noreferrer">原始设计与属性语义</a></div></div></div></article>
+<article class="story spread" aria-labelledby="merriam-agency"><div class="story-copy">
+    <header>
+      <div class="meta"><span>业界短篇 · 语言</span><span class="status">Merriam-Webster 年度词</span><span>12 月 14 日 · 美国</span></div>
+      <h2 id="merriam-agency">词典编辑把 agency 选为年度词，谈机器行动，也谈人作主</h2>
+    </header><div class="body-text"><p>Merriam-Webster 编辑 Peter Sokolowski 向美联社提到一个语言细节。agency 与 AI agent 的 agent 有同一个拉丁语词根，act 和 action 也出自那里。词典把 agency 选为 2026 年度词，在这里形容能自主行动并产生结果。</p><p>编辑部把这一年对该词的关注归到两个问题。AI Agent 可以自行做更多事时，人还能怎样掌握自己的决定与创造？</p></div><div class="insight"><strong>洞察点</strong><p>词典用同一个词描述机器行动和人掌控选择。这两个含义也让 Agent 的自主程度有了可核查的问题：它能自行完成什么，人能在哪一步改变决定。</p><div class="sources" aria-label="洞察参照"><a href="https://www.wbur.org/news/2026/12/14/merriam-webster-2026-word-of-the-year-agency-ai" target="_blank" rel="noopener noreferrer">美联社对词典编辑的采访（WBUR 转载）</a></div></div><div class="sources" aria-label="一手来源"><a href="https://www.wbur.org/news/2026/12/14/merriam-webster-2026-word-of-the-year-agency-ai" target="_blank" rel="noopener noreferrer">美联社对词典编辑的采访（WBUR 转载）</a></div></div>
+    <figure>
+      <a class="figure-link" href="https://prod.cdn-mw.com/assets/mw/images/gallery/gal-wap-slideshow-slide/woty-2026-14037-ac37e31aff2c2154aa742b3131633679@1x.jpg" target="_blank" rel="noopener noreferrer" aria-label="打开原图">
+        <img src="https://prod.cdn-mw.com/assets/mw/images/gallery/gal-wap-slideshow-slide/woty-2026-14037-ac37e31aff2c2154aa742b3131633679@1x.jpg" alt="Merriam-Webster 年度词 Agency 的编辑插图" decoding="async">
+      </a>
+      <figcaption>词典在年度词页面刊出的原配图，画里的人正朝光亮处走。<span class="credit">Merriam-Webster · <a href="https://prod.cdn-mw.com/assets/mw/images/gallery/gal-wap-slideshow-slide/woty-2026-14037-ac37e31aff2c2154aa742b3131633679@1x.jpg" target="_blank" rel="noopener noreferrer">查看原图</a></span></figcaption>
+    </figure></article></section>
+  </main>
+</body>
+</html>
